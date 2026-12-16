@@ -74,9 +74,12 @@
 - Site URL: `https://malari.me/adopt-pet/admin/`
 - Redirect URLs: тот же адрес (и адрес на своём домене, когда он появится).
 
-**Authentication → Email Templates → Magic Link:** добавить в письмо код `{{ .Token }}`. С телефона удобнее ввести код, чем открывать ссылку в другом браузере.
-
-**Authentication → SMTP:** подключить свой почтовый сервис (например, Resend или Brevo, у обоих есть бесплатный тариф). ⚠️ Встроенная почта Supabase шлёт письма только участникам проекта и всего несколько в час, для настоящих волонтёров её не хватит.
+**Почта (сделано):** письма для входа уходят через Resend от `noreply@pets.malari.me`.
+- Resend: домен `pets.malari.me` подтверждён. DNS-записи (DKIM `resend._domainkey.pets`, CNAME `send.pets` и `rsend.pets`, DMARC `_dmarc`) лежат в зоне malari.me у NameSilo.
+- Supabase → Authentication → Emails → SMTP Settings: `smtp.resend.com:465`, пользователь `resend`, пароль — API-ключ Resend с правом Sending access.
+- Шаблон «Magic link or OTP» двуязычный (RU/EN), с кодом `{{ .Token }}` в теме и в тексте.
+- Лимит Supabase при своей почте — 30 писем в час, меняется в Authentication → Rate Limits.
+- Встроенная почта Supabase шлёт письма только участникам проекта, поэтому без своего SMTP волонтёры войти не смогут.
 
 **Первый координатор:** войти в `/admin/`, затем в SQL Editor выполнить
 ```sql
