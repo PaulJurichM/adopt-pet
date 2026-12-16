@@ -23,7 +23,7 @@ export interface Profile {
   role: "volunteer" | "coordinator"; status: "pending" | "approved" | "blocked";
   trusted: boolean; lang: Lang; contact_mode: "open" | "hidden";
   telegram_username: string | null; whatsapp_phone: string | null; phone: string | null;
-  telegram_chat_id: number | null; link_token: string; created_at: string;
+  telegram_chat_id: number | null; link_token: string; created_at: string; requests_seen_at: string;
 }
 export interface PhotoRow { id: string; path: string; thumb_path: string; width: number | null; height: number | null; position: number }
 export interface AnimalRow {

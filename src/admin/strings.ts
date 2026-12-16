@@ -39,6 +39,7 @@ const S = {
   tabModeration: { ru: "Модерация", en: "Moderation", ka: "მოდერაცია" },
   tabVolunteers: { ru: "Волонтёры", en: "Volunteers", ka: "მოხალისეები" },
   tabSettings: { ru: "Настройки", en: "Settings", ka: "პარამეტრები" },
+  reqNew: { ru: "новая", en: "new", ka: "ახალი" },
   tabProblems: { ru: "Проблемы с сайтом", en: "Site issues", ka: "საიტის პრობლემები" },
   reportBtn: { ru: "🐞 Сообщить о проблеме", en: "🐞 Report a problem", ka: "🐞 პრობლემის შეტყობინება" },
   reportTitle: { ru: "Что-то не работает?", en: "Something not working?", ka: "რამე არ მუშაობს?" },

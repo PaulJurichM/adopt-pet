@@ -223,20 +223,31 @@ function Signed({ session }: { session: Session }) {
   }, [prof.data?.id]);
 
   const isCoord = prof.data?.role === "coordinator" && prof.data?.status === "approved";
-  // Badges: what waits for a coordinator
-  const counts = useAsync(async () => {
-    if (!isCoord) return {} as Partial<Record<Tab, number>>;
-    const [p, m] = await Promise.all([
-      sb.from("bug_reports").select("id", { count: "exact", head: true }).is("resolved_at", null),
-      sb.from("animals").select("id", { count: "exact", head: true }).or("moderation.eq.pending,deletion_requested_at.not.is.null"),
-    ]);
-    return { problems: p.count ?? 0, moderation: m.count ?? 0 } as Partial<Record<Tab, number>>;
-  }, [isCoord, tab, editing]);
+  const isActive = prof.data?.status === "approved";
+  // When "Заявки" was opened before this visit: newer requests are marked as new in the list
+  const [reqSeenBefore, setReqSeenBefore] = useState<string | null>(null);
   useEffect(() => {
-    if (!isCoord) return;
+    if (tab !== "requests" || !prof.data) return;
+    setReqSeenBefore(prof.data.requests_seen_at);
+    sb.from("profiles").update({ requests_seen_at: new Date().toISOString() }).eq("id", uid).then(() => counts.reload());
+  }, [tab, prof.data?.id]);
+  // Badges: what is waiting
+  const counts = useAsync(async () => {
+    if (!isActive) return {} as Partial<Record<Tab, number>>;
+    const { data: me } = await sb.from("profiles").select("requests_seen_at").eq("id", uid).single();
+    const reqQ = sb.from("adoption_requests").select("id", { count: "exact", head: true });
+    const [r, p, m] = await Promise.all([
+      me ? reqQ.gt("created_at", me.requests_seen_at) : Promise.resolve({ count: 0 }),
+      isCoord ? sb.from("bug_reports").select("id", { count: "exact", head: true }).is("resolved_at", null) : Promise.resolve({ count: 0 }),
+      isCoord ? sb.from("animals").select("id", { count: "exact", head: true }).or("moderation.eq.pending,deletion_requested_at.not.is.null") : Promise.resolve({ count: 0 }),
+    ]);
+    return { requests: tab === "requests" ? 0 : r.count ?? 0, problems: p.count ?? 0, moderation: m.count ?? 0 } as Partial<Record<Tab, number>>;
+  }, [isActive, isCoord, tab, editing]);
+  useEffect(() => {
+    if (!isActive) return;
     const id = setInterval(counts.reload, 60_000);
     return () => clearInterval(id);
-  }, [isCoord]);
+  }, [isActive]);
 
   if (prof.loading && !prof.data) return <Frame right={signOut}><p class="hint">{s("loading")}</p></Frame>;
   if (prof.error || !prof.data) return <Frame right={signOut}><div class="form-msg err">{prof.error}</div></Frame>;
@@ -284,7 +295,7 @@ function Signed({ session }: { session: Session }) {
             })}
           </nav>
           {tab === "animals" && <AnimalsTab me={me} onEdit={setEditing} />}
-          {tab === "requests" && <RequestsTab />}
+          {tab === "requests" && <RequestsTab seenBefore={reqSeenBefore} />}
           {tab === "moderation" && coord && <Moderation onEdit={setEditing} />}
           {tab === "volunteers" && coord && <Volunteers me={me} />}
           {tab === "problems" && coord && <ProblemsTab onChange={counts.reload} />}
@@ -438,7 +449,7 @@ function ProblemsTab({ onChange }: { onChange: () => void }) {
   );
 }
 
-function RequestsTab() {
+function RequestsTab({ seenBefore }: { seenBefore: string | null }) {
   const q = useAsync(async () =>
     must(await sb.from("adoption_requests").select("id, name, contact, message, answers, delivered, created_at, animals(name)")
       .order("created_at", { ascending: false }).limit(200)) as unknown as Req[], []);
@@ -450,7 +461,7 @@ function RequestsTab() {
       {q.data.map((r) => (
         <div class="item">
           <div class="item-main">
-            <b>{r.name}</b> <span class="hint">{s("reqFor")} {r.animals?.name} · {new Date(r.created_at).toLocaleString(getLang())}</span>
+            <span><b>{r.name}</b>{seenBefore && r.created_at > seenBefore && <span class="new-chip">{s("reqNew")}</span>}</span> <span class="hint">{s("reqFor")} {r.animals?.name} · {new Date(r.created_at).toLocaleString(getLang())}</span>
             <div><a href={/^[+\d\s()-]+$/.test(r.contact) ? `tel:${r.contact.replace(/[^\d+]/g, "")}` : undefined}>{r.contact}</a></div>
             {Object.values(r.answers ?? {}).filter(Boolean).length > 0 && <div class="hint">{Object.values(r.answers).filter(Boolean).join(" · ")}</div>}
             {r.message && <p class="clip">{r.message}</p>}
