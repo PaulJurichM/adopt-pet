@@ -52,6 +52,7 @@ jobs:
           PUBLIC_SUPABASE_URL: ${{ steps.sb.outputs.url }}
           PUBLIC_SUPABASE_ANON_KEY: ${{ steps.sb.outputs.key }}
           PUBLIC_TELEGRAM_BOT: ${{ vars.PUBLIC_TELEGRAM_BOT }}
+          PUBLIC_AUTH_PROVIDERS: ${{ vars.PUBLIC_AUTH_PROVIDERS }}
           SITE_URL: ${{ vars.SITE_URL }}
           BASE_PATH: ${{ vars.BASE_PATH }}
       - uses: actions/configure-pages@v5

@@ -5,6 +5,9 @@ import type { Lang } from "../i18n";
 const URL_ = import.meta.env.PUBLIC_SUPABASE_URL as string | undefined;
 const KEY = import.meta.env.PUBLIC_SUPABASE_ANON_KEY as string | undefined;
 export const CONFIGURED = !!URL_ && !!KEY;
+// Social sign-in providers enabled in Supabase, e.g. "google,facebook"
+export const PROVIDERS = ((import.meta.env.PUBLIC_AUTH_PROVIDERS as string | undefined) ?? "")
+  .split(",").map((x) => x.trim()).filter(Boolean) as ("google" | "facebook" | "apple")[];
 export const BOT = (import.meta.env.PUBLIC_TELEGRAM_BOT as string | undefined) ?? "";
 export const BASE = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 

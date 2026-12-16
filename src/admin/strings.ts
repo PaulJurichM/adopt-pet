@@ -22,6 +22,8 @@ const S = {
   },
   code: { ru: "Код из письма", en: "Code from the email", ka: "კოდი წერილიდან" },
   signIn: { ru: "Войти", en: "Sign in", ka: "შესვლა" },
+  continueWith: { ru: "Войти через", en: "Continue with", ka: "შესვლა" },
+  or: { ru: "или по email", en: "or with email", ka: "ან ელფოსტით" },
   otherEmail: { ru: "Другой email", en: "Use another email", ka: "სხვა ელფოსტა" },
   signOut: { ru: "Выйти", en: "Sign out", ka: "გასვლა" },
   toSite: { ru: "На сайт", en: "To the site", ka: "საიტზე" },

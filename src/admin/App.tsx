@@ -4,7 +4,7 @@ import { cityName } from "../cities";
 import { LANGS, LANG_NAMES, type Lang } from "../i18n";
 import { AnimalForm } from "./AnimalForm";
 import { Moderation, SettingsTab, Volunteers } from "./Coordinator";
-import { BASE, BOT, CONFIGURED, afterSave, must, photoUrl, sb, useAsync, type AnimalRow, type Profile } from "./lib";
+import { BASE, BOT, CONFIGURED, PROVIDERS, afterSave, must, photoUrl, sb, useAsync, type AnimalRow, type Profile } from "./lib";
 import { getLang, initLang, s, setLang, useLang } from "./strings";
 
 initLang();
@@ -76,8 +76,23 @@ function Login() {
     if (error) setErr(error.message);
   }
 
+  async function social(provider: (typeof PROVIDERS)[number]) {
+    setErr(null);
+    const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: `${location.origin}${BASE}admin/` } });
+    if (error) setErr(error.message);
+  }
+  const NAMES = { google: "Google", facebook: "Facebook", apple: "Apple" };
+
   return (
     <div class="box login">
+      {step === "email" && PROVIDERS.length > 0 && (
+        <div class="social">
+          {PROVIDERS.map((p) => (
+            <button type="button" class={`btn btn-ghost social-${p}`} onClick={() => social(p)}>{s("continueWith")} {NAMES[p]}</button>
+          ))}
+          <div class="or"><span>{s("or")}</span></div>
+        </div>
+      )}
       {step === "email" ? (
         <form class="form" onSubmit={send}>
           <p>{s("loginIntro")}</p>

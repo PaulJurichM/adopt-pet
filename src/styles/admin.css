@@ -68,3 +68,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100%; }
 .settings .field { min-height: 36px; }
 .trans textarea, .box textarea { width: 100%; }
 a.link-btn { text-decoration: none; }
+.social { display: grid; gap: 8px; }
+.social .btn { width: 100%; }
+.or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin: 6px 0 2px; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
