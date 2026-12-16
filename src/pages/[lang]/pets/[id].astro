@@ -1,0 +1,197 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import { cityName } from "../../../cities";
+import { LANGS, LANG_NAMES, formatAge, formatDate, t, type Lang } from "../../../i18n";
+import { getAnimals, pickText, IS_DEMO, SUPABASE_URL, SUPABASE_ANON_KEY, type Animal } from "../../../lib/data";
+
+export async function getStaticPaths() {
+  const animals = await getAnimals();
+  return LANGS.flatMap((lang) => animals.map((a) => ({ params: { lang, id: a.short_id }, props: { a } })));
+}
+
+const lang = Astro.params.lang as Lang;
+const { a } = Astro.props as { a: Animal };
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+const descr = pickText(a, a.description, lang);
+const story = pickText(a, a.happy_story, lang);
+const triLabel = (v: string) => (v === "yes" ? t(lang, "yes") : v === "no" ? t(lang, "no") : t(lang, "dontKnow"));
+const facts: [string, string][] = [
+  [t(lang, "sex"), a.sex === "unknown" ? t(lang, "unknown") : t(lang, a.sex)],
+  [t(lang, "age"), formatAge(lang, a.birth_date) || "—"],
+  ...(a.size ? [[t(lang, "size"), t(lang, a.size)] as [string, string]] : []),
+  [t(lang, "sterilized"), triLabel(a.sterilized)],
+  [t(lang, "vaccinated"), triLabel(a.vaccinated)],
+  [t(lang, "goodWithKids"), triLabel(a.good_with_kids)],
+  [t(lang, "goodWithCats"), triLabel(a.good_with_cats)],
+  [t(lang, "goodWithDogs"), triLabel(a.good_with_dogs)],
+];
+const place = [cityName(lang, a.city), a.district].filter(Boolean).join(", ");
+const sub = [t(lang, a.species), place].filter(Boolean).join(" · ");
+const c = a.curator;
+const open = c?.contact_mode === "open";
+const phoneB64 = open && c?.phone ? btoa(String.fromCharCode(...new TextEncoder().encode(c.phone))) : "";
+const endpoint = IS_DEMO ? "" : `${SUPABASE_URL}/functions/v1/adopt-request`;
+const shortDescr = descr.text.slice(0, 180);
+---
+<Layout lang={lang} title={a.name} description={shortDescr || sub} image={a.photos[0]?.url} path={`pets/${a.short_id}/`} section="pet">
+  <a class="back" href={`${base}${lang}/${a.status === "adopted" ? "happy/" : ""}`}>{t(lang, "back")}</a>
+  <article class="pet">
+    <div>
+      <div class="gallery-main">
+        {a.photos[0] && <img id="main-photo" src={a.photos[0].url} alt={a.name} width="1200" height="900" />}
+      </div>
+      {a.photos.length > 1 && (
+        <div class="thumbs" id="thumbs">
+          {a.photos.map((p, i) => (
+            <button type="button" data-src={p.url} aria-current={i === 0 ? "true" : "false"} aria-label={`${a.name} ${i + 1}`}>
+              <img src={p.thumb} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <div>
+      <span class={`badge ${a.status}`}>{t(lang, a.status)}</span>
+      <h1>{a.name}</h1>
+      <p class="sub">{sub}</p>
+
+      <dl class="facts">
+        {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+
+      {a.status === "adopted" && story.text && (
+        <div class="panel" style="background:var(--green-soft)">
+          <h2>💚 {t(lang, "adoptedOn")}{a.adopted_at ? ` · ${formatDate(lang, a.adopted_at)}` : ""}</h2>
+          <p class="descr" style="margin:0">{story.text}</p>
+        </div>
+      )}
+
+      <h2 style="font-size:20px;margin:20px 0 6px">{t(lang, "about")}</h2>
+      <p class="descr">{descr.text || t(lang, "noDescription")}</p>
+      {descr.auto && <p class="note">{t(lang, "autoTranslated")}</p>}
+      {descr.fallback && descr.text && <p class="note">{t(lang, "original")}: {LANG_NAMES[a.source_lang]}</p>}
+
+      <div class="contact-btns" style="margin-top:14px">
+        <button class="btn btn-ghost" id="share" type="button" data-copied={t(lang, "copied")}>↗ {t(lang, "share")}</button>
+      </div>
+
+      {a.status !== "adopted" && (
+        <>
+          {open && c && (c.telegram_username || c.whatsapp_phone || c.phone) && (
+            <section class="panel">
+              <h2>{t(lang, "contactCurator")}</h2>
+              <p class="lead">{t(lang, "curator")}: {c.display_name}</p>
+              <div class="contact-btns">
+                {c.telegram_username && <a class="btn btn-tg" href={`https://t.me/${c.telegram_username}`} target="_blank" rel="noopener">Telegram</a>}
+                {c.whatsapp_phone && <a class="btn btn-wa" href={`https://wa.me/${c.whatsapp_phone}`} target="_blank" rel="noopener">WhatsApp</a>}
+                {phoneB64 && <button class="btn btn-ghost" type="button" id="phone" data-p={phoneB64}>📞 {t(lang, "showPhone")}</button>}
+              </div>
+            </section>
+          )}
+
+          <section class="panel" id="adopt">
+            <h2>{t(lang, "formTitle")}</h2>
+            <p class="lead">{t(lang, "formIntro")}{!open && c ? ` ${t(lang, "curator")}: ${c.display_name}.` : ""}</p>
+            <form class="form" id="adopt-form" data-endpoint={endpoint} data-key={SUPABASE_ANON_KEY ?? ""} data-animal={a.id} data-lang={lang}>
+              <label>{t(lang, "formName")}<input class="field" name="name" required maxlength="100" autocomplete="name" /></label>
+              <label>{t(lang, "formContact")}<input class="field" name="contact" required maxlength="150" autocomplete="tel" /></label>
+              <div class="row">
+                <label>{t(lang, "formHome")}
+                  <select class="field" name="home">
+                    <option value="">—</option>
+                    <option value={t(lang, "homeFlat")}>{t(lang, "homeFlat")}</option>
+                    <option value={t(lang, "homeHouse")}>{t(lang, "homeHouse")}</option>
+                  </select>
+                </label>
+                <label>{t(lang, "formPets")}
+                  <select class="field" name="pets"><option value="">—</option><option>{t(lang, "yes")}</option><option>{t(lang, "no")}</option></select>
+                </label>
+                <label>{t(lang, "formKids")}
+                  <select class="field" name="kids"><option value="">—</option><option>{t(lang, "yes")}</option><option>{t(lang, "no")}</option></select>
+                </label>
+              </div>
+              <label>{t(lang, "formMessage")}<textarea class="field" name="message" rows="3" maxlength="2000"></textarea></label>
+              <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <button class="btn btn-primary" type="submit" data-sending={t(lang, "formSending")}>{t(lang, "formSend")}</button>
+              <div class="form-msg" hidden data-ok={t(lang, "formOk")} data-err={t(lang, "formErr")} data-demo={t(lang, "formDemo")}></div>
+            </form>
+          </section>
+        </>
+      )}
+    </div>
+  </article>
+</Layout>
+
+<script>
+  // Gallery
+  const main = document.getElementById("main-photo") as HTMLImageElement | null;
+  document.getElementById("thumbs")?.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest("button");
+    if (!btn || !main) return;
+    main.src = btn.dataset.src!;
+    btn.parentElement!.querySelectorAll("button").forEach((b) => b.setAttribute("aria-current", String(b === btn)));
+  });
+
+  // Phone reveal (kept out of the HTML text to slow down scrapers)
+  const phone = document.getElementById("phone");
+  phone?.addEventListener("click", () => {
+    const num = new TextDecoder().decode(Uint8Array.from(atob(phone.dataset.p!), (c) => c.charCodeAt(0)));
+    const a = document.createElement("a");
+    a.className = "btn btn-ghost";
+    a.href = `tel:${num.replace(/[^\d+]/g, "")}`;
+    a.textContent = `📞 ${num}`;
+    phone.replaceWith(a);
+  }, { once: true });
+
+  // Share
+  const share = document.getElementById("share")!;
+  share.addEventListener("click", async () => {
+    const url = location.href.split("?")[0];
+    if (navigator.share) {
+      try { await navigator.share({ title: document.title, url }); } catch {}
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    share.textContent = `✓ ${share.dataset.copied}`;
+  });
+
+  // Adoption request
+  const form = document.getElementById("adopt-form") as HTMLFormElement | null;
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = form.dataset;
+    const btn = form.querySelector("button[type=submit]") as HTMLButtonElement;
+    const msg = form.querySelector(".form-msg") as HTMLElement;
+    const label = btn.textContent;
+    const f = new FormData(form);
+    const show = (kind: "ok" | "err", text: string) => {
+      msg.hidden = false;
+      msg.className = `form-msg ${kind}`;
+      msg.textContent = text;
+    };
+    if (!d.endpoint) { show("ok", msg.dataset.demo!); return; }
+    btn.disabled = true;
+    btn.textContent = btn.dataset.sending!;
+    try {
+      const res = await fetch(d.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: d.key!, Authorization: `Bearer ${d.key}` },
+        body: JSON.stringify({
+          animal_id: d.animal, lang: d.lang,
+          name: f.get("name"), contact: f.get("contact"), message: f.get("message"), website: f.get("website"),
+          answers: { home: f.get("home"), pets: f.get("pets"), kids: f.get("kids") },
+        }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.querySelectorAll("input, select, textarea, button").forEach((el) => ((el as HTMLInputElement).disabled = true));
+      show("ok", msg.dataset.ok!);
+    } catch {
+      btn.disabled = false;
+      show("err", msg.dataset.err!);
+    } finally {
+      btn.textContent = label;
+    }
+  });
+</script>

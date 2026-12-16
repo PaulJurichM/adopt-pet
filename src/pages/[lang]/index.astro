@@ -1,0 +1,146 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PetCard from "../../components/PetCard.astro";
+import { LANGS, t, type Lang } from "../../i18n";
+import { getAnimals } from "../../lib/data";
+import { cityName } from "../../cities";
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const animals = (await getAnimals()).filter((a) => a.status !== "adopted");
+const cities = [...new Set(animals.map((a) => a.city).filter(Boolean))]
+  .map((key) => ({ key, name: cityName(lang, key) }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+const PAGE = 24;
+---
+<Layout lang={lang} section="catalog">
+  <section class="hero">
+    <h1>{t(lang, "tagline")}</h1>
+  </section>
+
+  <form class="filters" id="filters" onsubmit="return false">
+    <div class="filter-row">
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="species" value="" checked /><span>{t(lang, "all")}</span></label>
+        <label><input type="radio" name="species" value="cat" /><span>{t(lang, "cats")}</span></label>
+        <label><input type="radio" name="species" value="dog" /><span>{t(lang, "dogs")}</span></label>
+      </div>
+      <input class="field search" type="search" name="q" placeholder={t(lang, "search")} aria-label={t(lang, "search")} />
+      <select class="field" name="city" aria-label={t(lang, "city")}>
+        <option value="">{t(lang, "anyCity")}</option>
+        {cities.map((c) => <option value={c.key}>{c.name}</option>)}
+      </select>
+    </div>
+    <details class="more-filters">
+      <summary>⚙ {t(lang, "filters")}</summary>
+      <div class="filter-row" style="margin-bottom:10px">
+        <select class="field" name="sex" aria-label={t(lang, "sex")}>
+          <option value="">{t(lang, "sex")}: {t(lang, "all").toLowerCase()}</option>
+          <option value="male">{t(lang, "male")}</option>
+          <option value="female">{t(lang, "female")}</option>
+        </select>
+        <select class="field" name="age" aria-label={t(lang, "age")}>
+          <option value="">{t(lang, "age")}: {t(lang, "all").toLowerCase()}</option>
+          <option value="baby">{t(lang, "ageBaby")}</option>
+          <option value="young">{t(lang, "ageYoung")}</option>
+          <option value="adult">{t(lang, "ageAdult")}</option>
+          <option value="senior">{t(lang, "ageSenior")}</option>
+        </select>
+        <select class="field" name="size" aria-label={t(lang, "size")}>
+          <option value="">{t(lang, "size")}: {t(lang, "all").toLowerCase()}</option>
+          <option value="small">{t(lang, "small")}</option>
+          <option value="medium">{t(lang, "medium")}</option>
+          <option value="large">{t(lang, "large")}</option>
+        </select>
+      </div>
+      <div class="filter-row">
+        <label class="chip"><input type="checkbox" name="kids" />{t(lang, "goodWithKids")}</label>
+        <label class="chip"><input type="checkbox" name="cats" />{t(lang, "goodWithCats")}</label>
+        <label class="chip"><input type="checkbox" name="dogs" />{t(lang, "goodWithDogs")}</label>
+        <label class="chip"><input type="checkbox" name="steril" />{t(lang, "onlySterilized")}</label>
+        <label class="chip"><input type="checkbox" name="reserved" checked />{t(lang, "showReserved")}</label>
+        <button type="reset" class="link-btn">{t(lang, "reset")}</button>
+      </div>
+    </details>
+  </form>
+
+  <p class="count" id="count" aria-live="polite">{t(lang, "found")}: {animals.length}</p>
+  <div class="grid" id="grid">
+    {animals.map((a, i) => <PetCard a={a} lang={lang} />)}
+  </div>
+  <p class="empty" id="empty" hidden>{t(lang, "nothing")}</p>
+  <div class="more-wrap"><button class="btn btn-ghost" id="more" hidden>{t(lang, "showMore")}</button></div>
+</Layout>
+
+<script define:vars={{ PAGE, foundLabel: t(lang, "found") }}>
+  const form = document.getElementById("filters");
+  const cards = [...document.querySelectorAll("#grid .card")];
+  const count = document.getElementById("count");
+  const empty = document.getElementById("empty");
+  const more = document.getElementById("more");
+  let limit = PAGE;
+
+  // Restore filters from the URL so shared links and the back button work
+  const params = new URLSearchParams(location.search);
+  for (const [k, v] of params) {
+    const el = form.elements.namedItem(k);
+    if (!el) continue;
+    if (el instanceof RadioNodeList) el.value = v;
+    else if (el.type === "checkbox") el.checked = v === "1";
+    else el.value = v;
+  }
+  if ([...params.keys()].some((k) => !["species", "q", "city"].includes(k))) {
+    form.querySelector("details").open = true;
+  }
+
+  function apply(resetLimit) {
+    if (resetLimit) limit = PAGE;
+    const f = form.elements;
+    const species = f.species.value;
+    const q = f.q.value.trim().toLowerCase();
+    const flags = { kids: f.kids.checked, cats: f.cats.checked, dogs: f.dogs.checked, steril: f.steril.checked };
+    const showReserved = f.reserved.checked;
+    let shown = 0, matched = 0;
+    for (const c of cards) {
+      const d = c.dataset;
+      const ok =
+        (!species || d.species === species) &&
+        (!q || d.name.includes(q)) &&
+        (!f.city.value || d.city === f.city.value) &&
+        (!f.sex.value || d.sex === f.sex.value) &&
+        (!f.age.value || d.age === f.age.value) &&
+        (!f.size.value || d.size === f.size.value) &&
+        (!flags.kids || d.kids === "yes") &&
+        (!flags.cats || d.cats === "yes") &&
+        (!flags.dogs || d.dogs === "yes") &&
+        (!flags.steril || d.steril === "yes") &&
+        (showReserved || d.status !== "reserved");
+      if (ok) matched++;
+      const visible = ok && shown < limit;
+      if (visible) shown++;
+      c.hidden = !visible;
+    }
+    count.textContent = `${foundLabel}: ${matched}`;
+    empty.hidden = matched > 0;
+    more.hidden = matched <= limit;
+
+    // Keep the state in the URL
+    const out = new URLSearchParams();
+    for (const el of form.elements) {
+      if (!el.name) continue;
+      if (el.type === "radio") { if (el.checked && el.value) out.set(el.name, el.value); }
+      else if (el.type === "checkbox") { if (el.name === "reserved" ? !el.checked : el.checked) out.set(el.name, el.checked ? "1" : "0"); }
+      else if (el.value) out.set(el.name, el.value);
+    }
+    const qs = out.toString();
+    history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
+  }
+
+  form.addEventListener("input", () => apply(true));
+  form.addEventListener("reset", () => setTimeout(() => apply(true)));
+  more.addEventListener("click", () => { limit += PAGE; apply(false); });
+  apply(false);
+</script>

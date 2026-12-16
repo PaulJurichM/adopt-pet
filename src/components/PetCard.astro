@@ -1,0 +1,44 @@
+---
+import { ageGroup, formatAge, t, type Lang } from "../i18n";
+import type { Animal } from "../lib/data";
+import { cityName } from "../cities";
+
+interface Props { a: Animal; lang: Lang }
+const { a, lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const photo = a.photos[0];
+const sexLabel = a.sex === "unknown" ? "" : t(lang, a.sex);
+const meta = [t(lang, a.species), sexLabel, formatAge(lang, a.birth_date)].filter(Boolean).join(" · ");
+const place = [cityName(lang, a.city), a.district].filter(Boolean).join(", ");
+const tags = [
+  a.good_with_kids === "yes" && t(lang, "goodWithKids"),
+  a.good_with_cats === "yes" && t(lang, "goodWithCats"),
+  a.good_with_dogs === "yes" && t(lang, "goodWithDogs"),
+].filter(Boolean) as string[];
+---
+<a
+  class="card"
+  href={`${base}${lang}/pets/${a.short_id}/`}
+  data-species={a.species}
+  data-sex={a.sex}
+  data-age={ageGroup(a.birth_date)}
+  data-size={a.size ?? ""}
+  data-city={a.city}
+  data-status={a.status}
+  data-kids={a.good_with_kids}
+  data-cats={a.good_with_cats}
+  data-dogs={a.good_with_dogs}
+  data-steril={a.sterilized}
+  data-name={a.name.toLowerCase()}
+>
+  <div class="card-img">
+    {photo && <img src={photo.thumb} alt={a.name} loading="lazy" decoding="async" width="480" height="360" />}
+    {a.status !== "looking" && <span class={`badge ${a.status}`}>{t(lang, a.status)}</span>}
+  </div>
+  <div class="card-body">
+    <div class="card-title"><h3>{a.name}</h3></div>
+    <div class="card-meta">{meta}</div>
+    {place && <div class="card-meta">📍 {place}</div>}
+    {tags.length > 0 && <div class="tags">{tags.map((x) => <span class="tag">{x}</span>)}</div>}
+  </div>
+</a>

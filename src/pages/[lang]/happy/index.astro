@@ -1,0 +1,37 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import { LANGS, formatDate, t, type Lang } from "../../../i18n";
+import { getAnimals, pickText } from "../../../lib/data";
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const adopted = (await getAnimals())
+  .filter((a) => a.status === "adopted")
+  .sort((a, b) => (b.adopted_at ?? "").localeCompare(a.adopted_at ?? ""));
+---
+<Layout lang={lang} title={t(lang, "navHappy")} path="happy/" section="happy">
+  <section class="hero">
+    <h1>{t(lang, "navHappy")}</h1>
+    <p>{t(lang, "happyIntro")}</p>
+  </section>
+  {adopted.length === 0 && <p class="empty">{t(lang, "happyEmpty")}</p>}
+  <div class="stories" style="margin-top:22px">
+    {adopted.map((a) => {
+      const s = pickText(a, a.happy_story, lang);
+      return (
+        <a class="story" href={`${base}${lang}/pets/${a.short_id}/`} style="text-decoration:none">
+          {a.photos[0] && <img src={a.photos[0].thumb} alt={a.name} loading="lazy" />}
+          <div>
+            <h3>{a.name}</h3>
+            <span class="badge adopted">💚 {t(lang, "adoptedOn")}{a.adopted_at ? ` · ${formatDate(lang, a.adopted_at)}` : ""}</span>
+            {s.text && <p>{s.text.length > 220 ? s.text.slice(0, 220) + "…" : s.text}</p>}
+          </div>
+        </a>
+      );
+    })}
+  </div>
+</Layout>

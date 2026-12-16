@@ -1,0 +1,10 @@
+project_id = "adopt-pet"
+
+[functions.after-save]
+verify_jwt = true
+
+[functions.adopt-request]
+verify_jwt = false
+
+[functions.telegram-webhook]
+verify_jwt = false
