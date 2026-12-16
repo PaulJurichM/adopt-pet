@@ -1,12 +1,15 @@
 import { useState } from "preact/hooks";
 import { cityName } from "../cities";
-import { afterSave, must, photoUrl, sb, useAsync, type AnimalRow, type Profile, type Settings } from "./lib";
+import { afterSave, deleteAnimal, must, photoUrl, sb, useAsync, type AnimalRow, type Profile, type Settings } from "./lib";
 import { getLang, s } from "./strings";
 
 export function Moderation({ onEdit }: { onEdit: (a: AnimalRow) => void }) {
   const q = useAsync(async () =>
-    must(await sb.from("animals").select("*, animal_photos(*)").eq("moderation", "pending").order("updated_at")) as AnimalRow[], []);
+    must(await sb.from("animals").select("*, animal_photos(*)").eq("moderation", "pending").is("deletion_requested_at", null).order("updated_at")) as AnimalRow[], []);
+  const del = useAsync(async () =>
+    must(await sb.from("animals").select("*, animal_photos(*)").not("deletion_requested_at", "is", null).order("deletion_requested_at")) as AnimalRow[], []);
   const owners = useAsync(async () => must(await sb.from("profiles").select("id, display_name, email")) as Pick<Profile, "id" | "display_name" | "email">[], []);
+  const [err, setErr] = useState<string | null>(null);
   const ownerName = (id: string) => {
     const p = owners.data?.find((o) => o.id === id);
     return p ? p.display_name || p.email : "";
@@ -23,28 +26,69 @@ export function Moderation({ onEdit }: { onEdit: (a: AnimalRow) => void }) {
     q.reload();
   }
 
-  if (q.loading) return <p class="hint">{s("loading")}</p>;
-  if (q.error) return <div class="form-msg err">{q.error}</div>;
-  if (!q.data?.length) return <p class="hint">{s("empty")}</p>;
+  async function decideDelete(a: AnimalRow, ok: boolean) {
+    setErr(null);
+    try {
+      if (ok) {
+        if (!confirm(s("confirmDelete"))) return;
+        await deleteAnimal(a.id);
+      } else {
+        must(await sb.from("animals").update({ deletion_requested_at: null, deletion_reason: null }).eq("id", a.id));
+      }
+      del.reload();
+    } catch (e: any) {
+      setErr(e.message ?? String(e));
+    }
+  }
+
+  const row = (a: AnimalRow, actions: any, extra?: any) => {
+    const ph = [...(a.animal_photos ?? [])].sort((x, y) => x.position - y.position)[0];
+    return (
+      <div class="item item-mod">
+        {ph ? <img src={photoUrl(ph.thumb_path)} alt="" /> : <div class="noimg">🐾</div>}
+        <div class="item-main">
+          <b>{a.name}</b> <span class="hint">· {s(a.species)} · {cityName(getLang(), a.city)} · {ownerName(a.owner_id)}</span>
+          {extra ?? <p class="clip">{a.description[a.source_lang] ?? ""}</p>}
+        </div>
+        <div class="item-actions">
+          {actions}
+          <button class="link-btn" onClick={() => onEdit(a)}>{s("open")}</button>
+        </div>
+      </div>
+    );
+  };
+
+  if (q.loading || del.loading) return <p class="hint">{s("loading")}</p>;
+  if (q.error || del.error) return <div class="form-msg err">{q.error || del.error}</div>;
+  if (!q.data?.length && !del.data?.length) return <p class="hint">{s("empty")}</p>;
   return (
-    <div class="list">
-      {q.data.map((a) => {
-        const ph = [...(a.animal_photos ?? [])].sort((x, y) => x.position - y.position)[0];
-        return (
-          <div class="item item-mod">
-            {ph ? <img src={photoUrl(ph.thumb_path)} alt="" /> : <div class="noimg">🐾</div>}
-            <div class="item-main">
-              <b>{a.name}</b> <span class="hint">· {s(a.species)} · {cityName(getLang(), a.city)} · {ownerName(a.owner_id)}</span>
-              <p class="clip">{a.description[a.source_lang] ?? ""}</p>
-            </div>
-            <div class="item-actions">
-              <button class="btn btn-primary" onClick={() => decide(a, true)}>{s("approve")}</button>
-              <button class="btn btn-ghost" onClick={() => decide(a, false)}>{s("reject")}</button>
-              <button class="link-btn" onClick={() => onEdit(a)}>{s("open")}</button>
-            </div>
+    <div>
+      {err && <div class="form-msg err">{err}</div>}
+      {!!del.data?.length && (
+        <>
+          <h3 class="mod-section">{s("delRequestsTitle")}</h3>
+          <div class="list">
+            {del.data.map((a) => row(a,
+              <>
+                <button class="btn btn-danger" onClick={() => decideDelete(a, true)}>{s("approveDelete")}</button>
+                <button class="btn btn-ghost" onClick={() => decideDelete(a, false)}>{s("keepCard")}</button>
+              </>,
+              <p class="hint del-reason">{a.deletion_reason || "—"}</p>))}
           </div>
-        );
-      })}
+        </>
+      )}
+      {!!q.data?.length && (
+        <>
+          {!!del.data?.length && <h3 class="mod-section">{s("newCardsTitle")}</h3>}
+          <div class="list">
+            {q.data.map((a) => row(a,
+              <>
+                <button class="btn btn-primary" onClick={() => decide(a, true)}>{s("approve")}</button>
+                <button class="btn btn-ghost" onClick={() => decide(a, false)}>{s("reject")}</button>
+              </>))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

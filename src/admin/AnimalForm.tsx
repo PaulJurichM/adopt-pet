@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 import { CITIES } from "../cities";
 import { LANGS, LANG_NAMES, type Lang } from "../i18n";
-import { afterSave, must, photoUrl, processImage, sb, type AnimalRow, type Tri } from "./lib";
+import { afterSave, deleteAnimal, must, photoUrl, processImage, sb, type AnimalRow, type Tri } from "./lib";
 import { getLang, s } from "./strings";
 
 interface PhotoItem { id: string; path: string; thumb_path: string; width: number | null; height: number | null }
@@ -32,10 +32,11 @@ function TriSelect({ label, value, onChange }: { label: string; value: Tri; onCh
   );
 }
 
-export function AnimalForm({ animal, userId, onDone }: { animal: AnimalRow | null; userId: string; onDone: () => void }) {
+export function AnimalForm({ animal, userId, coord = false, onDone }: { animal: AnimalRow | null; userId: string; coord?: boolean; onDone: () => void }) {
   const isNew = !animal;
+  const [delReq, setDelReq] = useState<string | null>(animal?.deletion_requested_at ?? null);
   const [id] = useState(() => animal?.id ?? crypto.randomUUID());
-  const [a, setA] = useState<Omit<AnimalRow, "id" | "short_id" | "owner_id" | "updated_at" | "animal_photos">>(() => ({
+  const [a, setA] = useState<Omit<AnimalRow, "id" | "short_id" | "owner_id" | "updated_at" | "animal_photos" | "deletion_requested_at" | "deletion_reason">>(() => ({
     species: animal?.species ?? "cat",
     name: animal?.name ?? "",
     sex: animal?.sex ?? "unknown",
@@ -162,13 +163,31 @@ export function AnimalForm({ animal, userId, onDone }: { animal: AnimalRow | nul
     if (!confirm(s("confirmDelete"))) return;
     setBusy(s("saving"));
     try {
-      const all = [...photos, ...removed];
-      if (all.length) await sb.storage.from("animal-photos").remove(all.flatMap((p) => [p.path, p.thumb_path]));
-      must(await sb.from("animals").delete().eq("id", id));
-      await afterSave();
+      if (removed.length) await sb.storage.from("animal-photos").remove(removed.flatMap((p) => [p.path, p.thumb_path]));
+      await deleteAnimal(id);
       onDone();
     } catch (e: any) {
       setMsg({ kind: "err", text: e.message ?? String(e) });
+      setBusy(null);
+    }
+  }
+
+  async function requestDelete(on: boolean) {
+    let reason: string | null = null;
+    if (on) {
+      reason = prompt(s("deleteReasonPrompt"));
+      if (reason === null) return;
+    }
+    setBusy(s("saving"));
+    try {
+      const row = must(await sb.from("animals")
+        .update({ deletion_requested_at: on ? new Date().toISOString() : null, deletion_reason: on ? reason!.trim() || null : null })
+        .eq("id", id).select("deletion_requested_at").single()) as { deletion_requested_at: string | null };
+      setDelReq(row.deletion_requested_at);
+      setMsg(on ? { kind: "ok", text: s("deleteRequested") } : null);
+    } catch (e: any) {
+      setMsg({ kind: "err", text: e.message ?? String(e) });
+    } finally {
       setBusy(null);
     }
   }
@@ -302,6 +321,7 @@ export function AnimalForm({ animal, userId, onDone }: { animal: AnimalRow | nul
         </details>
       </section>
 
+      {delReq && !coord && <div class="form-msg warn">{s("deletePendingNote")}</div>}
       {msg && <div class={`form-msg ${msg.kind}`}>{msg.text}</div>}
 
       <div class="actions">
@@ -318,7 +338,10 @@ export function AnimalForm({ animal, userId, onDone }: { animal: AnimalRow | nul
             {a.moderation !== "pending" && <button class="btn btn-ghost" disabled={!!busy} onClick={() => save("draft")}>{s("saveDraft")}</button>}
           </>
         )}
-        {!isNew && <button class="btn btn-danger" disabled={!!busy} onClick={remove}>{s("delete")}</button>}
+        {!isNew && coord && <button class="btn btn-danger" disabled={!!busy} onClick={remove}>{s("delete")}</button>}
+        {!isNew && !coord && (delReq
+          ? <button class="btn btn-ghost" disabled={!!busy} onClick={() => requestDelete(false)}>{s("cancelDeleteRequest")}</button>
+          : <button class="btn btn-danger" disabled={!!busy} onClick={() => requestDelete(true)}>{s("requestDelete")}</button>)}
       </div>
     </div>
   );

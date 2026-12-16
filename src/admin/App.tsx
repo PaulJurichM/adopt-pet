@@ -166,6 +166,7 @@ function Signed({ session }: { session: Session }) {
           key={editing === "new" ? "new" : editing.id}
           animal={editing === "new" ? null : editing}
           userId={uid}
+          coord={coord}
           onDone={() => setEditing(null)}
         />
       ) : (
@@ -218,7 +219,9 @@ function AnimalsTab({ me, onEdit }: { me: Profile; onEdit: (a: AnimalRow | "new"
                 <b>{a.name}</b>
                 <div class="hint">{s(a.species)} · {cityName(getLang(), a.city)} · {s(a.status)}</div>
               </div>
-              <span class={`mod mod-${a.moderation}`}>{s(`mod_${a.moderation}`)}</span>
+              {a.deletion_requested_at
+                ? <span class="mod mod-delete">{s("mod_delete")}</span>
+                : <span class={`mod mod-${a.moderation}`}>{s(`mod_${a.moderation}`)}</span>}
             </button>
           );
         })}

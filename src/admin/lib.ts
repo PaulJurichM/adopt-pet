@@ -31,13 +31,21 @@ export interface AnimalRow {
   sex: "male" | "female" | "unknown"; birth_date: string | null; size: "small" | "medium" | "large" | null;
   sterilized: Tri; vaccinated: Tri; good_with_kids: Tri; good_with_cats: Tri; good_with_dogs: Tri;
   city: string; district: string; status: "looking" | "reserved" | "adopted";
-  moderation: "draft" | "pending" | "published" | "rejected"; moderation_note: string | null;
+  moderation: "draft" | "pending" | "published" | "rejected"; moderation_note: string | null; deletion_requested_at: string | null; deletion_reason: string | null;
   source_lang: Lang; description: Partial<Record<Lang, string>>; happy_story: Partial<Record<Lang, string>>;
   auto_translated: Record<string, string | false>; updated_at: string; animal_photos?: PhotoRow[];
 }
 export interface Settings { moderation_mode: "none" | "untrusted" | "all"; trust_threshold: number; volunteer_approval: boolean }
 
 /** Translate, rebuild the public site. Errors are non-fatal. */
+/** Coordinator only: removes the card, its photo rows and files. */
+export async function deleteAnimal(id: string) {
+  const ph = must(await sb.from("animal_photos").select("path, thumb_path").eq("animal_id", id)) as { path: string; thumb_path: string }[];
+  must(await sb.from("animals").delete().eq("id", id));
+  if (ph.length) await sb.storage.from("animal-photos").remove(ph.flatMap((p) => [p.path, p.thumb_path]));
+  await afterSave();
+}
+
 export async function afterSave(animalId?: string) {
   try {
     await sb.functions.invoke("after-save", { body: { animal_id: animalId } });

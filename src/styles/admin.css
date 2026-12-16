@@ -63,6 +63,10 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100%; }
 .mod-pending { background: var(--amber-soft); color: var(--amber); }
 .mod-published { background: var(--green-soft); color: var(--green); }
 .mod-rejected { background: var(--red-soft); color: var(--red); }
+.mod-delete { background: var(--red-soft); color: var(--red); }
+.form-msg.warn { background: var(--amber-soft); color: var(--amber); }
+.mod-section { margin: 4px 0 10px; font-size: 18px; }
+.del-reason { margin: 4px 0 0; font-style: italic; }
 .st-pending { color: var(--amber); font-weight: 600; }
 .st-blocked { color: var(--red); font-weight: 600; }
 .settings .field { min-height: 36px; }
