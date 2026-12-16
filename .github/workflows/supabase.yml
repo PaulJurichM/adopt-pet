@@ -44,7 +44,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
           BASE_PATH: ${{ vars.BASE_PATH }}
         run: |
-          site="${SITE_URL:-https://malari.me}${BASE_PATH:-/${GITHUB_REPOSITORY#*/}}"
+          site="${SITE_URL:-https://takemehome.top}${BASE_PATH:-/}"
           site="${site%/}"
           # Webhook secret: explicit secret, or derived from the bot token
           if [ -z "$TELEGRAM_WEBHOOK_SECRET" ] && [ -n "$TELEGRAM_BOT_TOKEN" ]; then

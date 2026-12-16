@@ -45,7 +45,13 @@
 2. Записать: **Project ref** (из URL проекта), **пароль БД** (задаётся при создании), **Access token** (Account → Access Tokens).
 
 ### 2. GitHub: настройки репозитория
-**Settings → Pages → Source: GitHub Actions.** У личного сайта владельца есть свой домен (malari.me), поэтому каталог открывается по адресу **https://malari.me/adopt-pet/**. Сайт с книгами это не затрагивает.
+**Settings → Pages → Source: GitHub Actions.**
+
+**Домен: https://takemehome.top** (куплен в NameSilo, DNS там же).
+- DNS: четыре A-записи `@` → 185.199.108–111.153, `www` CNAME → `pauljurichm.github.io`, TXT `_github-pages-challenge-PaulJurichM` для подтверждения домена в GitHub (Settings → Pages → Verified domains).
+- Settings → Pages репозитория: Custom domain `takemehome.top`, Enforce HTTPS включён.
+- Переменные репозитория: `SITE_URL=https://takemehome.top`, `BASE_PATH=/`.
+- Старые ссылки вида malari.me/adopt-pet/… GitHub перенаправляет на новый домен сам.
 
 **Settings → Secrets and variables → Actions → Variables:**
 
@@ -53,7 +59,7 @@
 |---|---|
 | `SUPABASE_PROJECT_REF` | ref проекта (URL и публичный ключ сборка получит сама) |
 | `PUBLIC_TELEGRAM_BOT` | имя бота без @ (после шага 4) |
-| `SITE_URL`, `BASE_PATH` | только для своего домена: `https://домен` и `/` |
+| `SITE_URL`, `BASE_PATH` | `https://takemehome.top` и `/` |
 
 **Secrets:**
 
@@ -71,8 +77,8 @@
 
 ### 3. Supabase: вход по email
 **Authentication → URL Configuration:**
-- Site URL: `https://malari.me/adopt-pet/admin/`
-- Redirect URLs: тот же адрес (и адрес на своём домене, когда он появится).
+- Site URL: `https://takemehome.top/admin/`
+- Redirect URLs: `https://takemehome.top/admin/**` (и старый `https://malari.me/adopt-pet/admin/**` на время переезда).
 
 **Почта (сделано):** письма для входа уходят через Resend от `noreply@pets.malari.me`.
 - Resend: домен `pets.malari.me` подтверждён. DNS-записи (DKIM `resend._domainkey.pets`, CNAME `send.pets` и `rsend.pets`, DMARC `_dmarc`) лежат в зоне malari.me у NameSilo.
@@ -95,7 +101,7 @@ Google Cloud → новый проект → включить **Cloud Translatio
 ## Локальная разработка
 ```bash
 npm install
-npm run dev            # http://localhost:4321/adopt-pet/
+npm run dev            # http://localhost:4321/
 ```
 Для работы с настоящей базой скопируйте `.env.example` в `.env` и заполните.
 
