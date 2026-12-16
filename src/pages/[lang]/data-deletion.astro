@@ -1,0 +1,10 @@
+---
+import LegalDoc from "../../components/LegalDoc.astro";
+import { LANGS, type Lang } from "../../i18n";
+import { DELETION } from "../../legal";
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+---
+<LegalDoc lang={lang} path="data-deletion/" doc={DELETION[lang] ?? DELETION.en!} />

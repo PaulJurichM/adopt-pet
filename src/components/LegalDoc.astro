@@ -1,0 +1,26 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { formatDate, type Lang } from "../i18n";
+import { UPDATED } from "../legal";
+
+interface Props {
+  lang: Lang;
+  path: string;
+  doc: { title: string; intro: string; sections: { h: string; p: string[] }[] };
+}
+const { lang, path, doc } = Astro.props;
+const upd = { ru: "Обновлено", en: "Updated", ka: "განახლდა" }[lang];
+---
+<Layout lang={lang} title={doc.title} path={path}>
+  <article class="legal">
+    <h1>{doc.title}</h1>
+    <p class="note">{upd}: {formatDate(lang, UPDATED)}</p>
+    <p>{doc.intro}</p>
+    {doc.sections.map((s) => (
+      <section>
+        <h2>{s.h}</h2>
+        {s.p.map((x) => <p>{x}</p>)}
+      </section>
+    ))}
+  </article>
+</Layout>

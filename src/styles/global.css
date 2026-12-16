@@ -154,3 +154,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .story p { margin: 8px 0 0; }
 
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; padding: 24px 0 40px; margin-top: 30px; }
+.legal { max-width: 760px; padding: 30px 0 20px; }
+.legal h1 { font-size: clamp(28px, 4vw, 38px); margin: 0 0 4px; letter-spacing: -.02em; }
+.legal h2 { font-size: 20px; margin: 26px 0 6px; }
+.legal p { margin: 0 0 10px; }
+.site-footer a { color: inherit; }

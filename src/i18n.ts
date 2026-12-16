@@ -134,6 +134,8 @@ const dict = {
     ka: "საიტს მოხალისეები ქმნიან. ცხოველის განთავსება გსურთ? მიწერეთ კოორდინატორს.",
     en: "Made by volunteers. Want to list an animal? Contact a coordinator.",
   },
+  privacy: { ru: "Конфиденциальность", ka: "კონფიდენციალურობა", en: "Privacy" },
+  dataDeletion: { ru: "Удаление данных", ka: "მონაცემების წაშლა", en: "Data deletion" },
   demoBanner: {
     ru: "Демо-данные: животные ненастоящие.",
     ka: "სადემონსტრაციო მონაცემები: ცხოველები ნამდვილი არ არიან.",
