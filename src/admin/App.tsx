@@ -39,12 +39,23 @@ function LangPicker() {
   );
 }
 
+function ThemeToggle() {
+  const [, force] = useState(0);
+  const dark = typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
+  return (
+    <button class="theme-toggle" type="button" aria-label="Theme" title="Theme"
+      onClick={() => { (window as any).__toggleTheme?.(); force((x) => x + 1); }}>
+      {dark ? "☀" : "☾"}
+    </button>
+  );
+}
+
 function Frame({ children, right }: { children: any; right?: any }) {
   return (
     <div class="admin">
       <header class="admin-top">
         <a class="logo" href={`${BASE}${getLang()}/`}>🐾 {s("title")}</a>
-        <div class="admin-top-right">{right}<LangPicker /></div>
+        <div class="admin-top-right">{right}<LangPicker /><ThemeToggle /></div>
       </header>
       {children}
     </div>

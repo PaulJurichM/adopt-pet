@@ -2,6 +2,8 @@
 import "../styles/global.css";
 import { LANGS, LANG_SHORT, t, type Lang } from "../i18n";
 import { IS_DEMO } from "../lib/data";
+import ThemeHead from "../components/ThemeHead.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 
 interface Props {
   lang: Lang;
@@ -25,6 +27,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeHead />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
@@ -58,6 +61,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
             <a href={`${base}${l}/${path}`} hreflang={l} aria-current={l === lang ? "true" : undefined}>{LANG_SHORT[l]}</a>
           ))}
         </div>
+        <ThemeToggle label={t(lang, "theme")} />
       </div>
     </header>
     <main class="wrap">
