@@ -80,6 +80,7 @@ const dict = {
   contactCurator: { ru: "Связаться с куратором", ka: "კურატორთან დაკავშირება", en: "Contact the curator" },
   showPhone: { ru: "Показать телефон", ka: "ტელეფონის ჩვენება", en: "Show phone" },
   share: { ru: "Поделиться", ka: "გაზიარება", en: "Share" },
+  copyLink: { ru: "Копировать ссылку", ka: "ბმულის კოპირება", en: "Copy link" },
   copied: { ru: "Ссылка скопирована", ka: "ბმული დაკოპირდა", en: "Link copied" },
   back: { ru: "← Ко всем", ka: "← ყველასთან", en: "← Back to all" },
 

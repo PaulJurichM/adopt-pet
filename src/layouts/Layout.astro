@@ -74,5 +74,35 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
         · <a href={`${base}${lang}/data-deletion/`}>{t(lang, "dataDeletion")}</a>
       </div>
     </footer>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script>
+      async function copy(text: string) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+      }
+      let timer: number | undefined;
+      document.addEventListener("click", async (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLElement>(".copy-link");
+        if (!btn) return;
+        e.preventDefault();
+        const url = new URL(btn.dataset.href ?? location.pathname, location.href).href.split(/[?#]/)[0];
+        await copy(url);
+        const toast = document.getElementById("toast")!;
+        toast.textContent = `✓ ${btn.dataset.done ?? "OK"}`;
+        toast.hidden = false;
+        clearTimeout(timer);
+        timer = window.setTimeout(() => (toast.hidden = true), 1800);
+      });
+    </script>
   </body>
 </html>

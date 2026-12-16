@@ -74,7 +74,8 @@ const shortDescr = descr.text.slice(0, 180);
       {descr.fallback && descr.text && <p class="note">{t(lang, "original")}: {LANG_NAMES[a.source_lang]}</p>}
 
       <div class="contact-btns" style="margin-top:14px">
-        <button class="btn btn-ghost" id="share" type="button" data-copied={t(lang, "copied")}>↗ {t(lang, "share")}</button>
+        <button class="btn btn-ghost copy-link" type="button" data-done={t(lang, "copied")}>🔗 {t(lang, "copyLink")}</button>
+        <button class="btn btn-ghost" id="share" type="button" hidden>↗ {t(lang, "share")}</button>
       </div>
 
       {a.status !== "adopted" && (
@@ -145,17 +146,14 @@ const shortDescr = descr.text.slice(0, 180);
     phone.replaceWith(a);
   }, { once: true });
 
-  // Share
+  // Share via the phone's share sheet, where available
   const share = document.getElementById("share")!;
-  share.addEventListener("click", async () => {
-    const url = location.href.split("?")[0];
-    if (navigator.share) {
-      try { await navigator.share({ title: document.title, url }); } catch {}
-      return;
-    }
-    await navigator.clipboard.writeText(url);
-    share.textContent = `✓ ${share.dataset.copied}`;
-  });
+  if (navigator.share) {
+    share.hidden = false;
+    share.addEventListener("click", async () => {
+      try { await navigator.share({ title: document.title, url: location.href.split(/[?#]/)[0] }); } catch {}
+    });
+  }
 
   // Adoption request
   const form = document.getElementById("adopt-form") as HTMLFormElement | null;
