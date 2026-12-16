@@ -10,6 +10,9 @@
     function apply() {
       var t = saved || (mq.matches ? "dark" : "light");
       document.documentElement.dataset.theme = t;
+      // "only light" keeps Chrome's forced dark mode from repainting the light theme
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute("content", t === "dark" ? "dark" : "only light");
     }
     apply();
     mq.addEventListener && mq.addEventListener("change", function () { if (!saved) apply(); });

@@ -24,7 +24,8 @@
   --shadow: 0 1px 2px rgba(20, 30, 45, .05), 0 6px 20px rgba(20, 30, 45, .06);
   --shadow-hover: 0 2px 4px rgba(20, 30, 45, .06), 0 12px 28px rgba(20, 30, 45, .1);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Georgian", sans-serif;
-  color-scheme: light;
+  /* "only" stops Chrome's forced dark mode from repainting the light theme */
+  color-scheme: only light;
 }
 
 /* Dark theme: follows the system unless the visitor picked one with the toggle */
