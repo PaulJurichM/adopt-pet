@@ -1,5 +1,6 @@
-export const LANGS = ["ru", "ka", "en"] as const;
-export type Lang = (typeof LANGS)[number];
+// Georgian ("ka") texts are kept everywhere; add it here to switch it back on.
+export type Lang = "ru" | "ka" | "en";
+export const LANGS: readonly Lang[] = ["ru", "en"];
 export const DEFAULT_LANG: Lang = "ru";
 
 export const LANG_NAMES: Record<Lang, string> = { ru: "Русский", ka: "ქართული", en: "English" };

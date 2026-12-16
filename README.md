@@ -1,6 +1,6 @@
-# Ищут дом · სახლს ეძებენ · Looking for a home
+# Ищут дом · Looking for a home
 
-Каталог кошек и собак, которые ищут дом. Публичный сайт на трёх языках (RU / KA / EN) и кабинет волонтёров.
+Каталог кошек и собак, которые ищут дом. Публичный сайт на русском и английском (грузинский готов, включается в `src/i18n.ts` и `supabase/functions/_shared/common.ts`) и кабинет волонтёров.
 
 - **Сайт**: статика на [Astro](https://astro.build), хостинг на GitHub Pages. У каждого животного своя страница с превью для Facebook и Telegram.
 - **Данные, фото и вход**: [Supabase](https://supabase.com) (Postgres, Storage, Auth, Edge Functions).

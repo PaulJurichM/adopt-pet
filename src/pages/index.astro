@@ -7,15 +7,15 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ищут дом · სახლს ეძებენ · Looking for a home</title>
+    <title>Ищут дом · Looking for a home</title>
     <meta http-equiv="refresh" content={`2; url=${base}ru/`} />
     <script define:vars={{ base }}>
       const pref = (navigator.languages || [navigator.language]).map((l) => l.slice(0, 2));
-      const lang = pref.find((l) => ["ru", "ka", "en"].includes(l)) || "ru";
+      const lang = pref.find((l) => ["ru", "en"].includes(l)) || "ru";
       location.replace(`${base}${lang}/`);
     </script>
   </head>
   <body>
-    <p><a href={`${base}ru/`}>Русский</a> · <a href={`${base}ka/`}>ქართული</a> · <a href={`${base}en/`}>English</a></p>
+    <p><a href={`${base}ru/`}>Русский</a> · <a href={`${base}en/`}>English</a></p>
   </body>
 </html>

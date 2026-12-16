@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import type { Lang } from "../i18n";
+import { LANGS, type Lang } from "../i18n";
 
 const S = {
   title: { ru: "Кабинет волонтёра", en: "Volunteer area", ka: "მოხალისის კაბინეტი" },
@@ -192,10 +192,10 @@ const listeners = new Set<() => void>();
 export function initLang() {
   try {
     const saved = localStorage.getItem("admin-lang") as Lang | null;
-    if (saved && ["ru", "en", "ka"].includes(saved)) current = saved;
+    if (saved && (LANGS as readonly string[]).includes(saved)) current = saved;
     else {
       const nav = navigator.language.slice(0, 2);
-      if (nav === "ka" || nav === "en") current = nav;
+      if ((LANGS as readonly string[]).includes(nav)) current = nav as Lang;
     }
   } catch {}
 }

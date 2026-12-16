@@ -1,7 +1,8 @@
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2";
 
-export const LANGS = ["ru", "ka", "en"] as const;
-export type Lang = (typeof LANGS)[number];
+// Site languages. Georgian ("ka") is supported but switched off; add it here and in src/i18n.ts.
+export type Lang = "ru" | "ka" | "en";
+export const LANGS: readonly Lang[] = ["ru", "en"];
 
 export const corsHeaders = {
   "Access-Control-Allow-Origin": Deno.env.get("ALLOWED_ORIGIN") ?? "*",
