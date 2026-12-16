@@ -45,7 +45,7 @@
 2. Записать: **Project ref** (из URL проекта), **anon key** (Settings → API), **пароль БД** (задаётся при создании), **Access token** (Account → Access Tokens).
 
 ### 2. GitHub: настройки репозитория
-**Settings → Pages → Source: GitHub Actions.**
+**Settings → Pages → Source: GitHub Actions.** У личного сайта владельца есть свой домен (malari.me), поэтому каталог открывается по адресу **https://malari.me/adopt-pet/**. Сайт с книгами это не затрагивает.
 
 **Settings → Secrets and variables → Actions → Variables:**
 
@@ -73,7 +73,7 @@
 
 ### 3. Supabase: вход по email
 **Authentication → URL Configuration:**
-- Site URL: `https://pauljurichm.github.io/adopt-pet/admin/`
+- Site URL: `https://malari.me/adopt-pet/admin/`
 - Redirect URLs: тот же адрес (и адрес на своём домене, когда он появится).
 
 **Authentication → Email Templates → Magic Link:** добавить в письмо код `{{ .Token }}`. С телефона удобнее ввести код, чем открывать ссылку в другом браузере.
