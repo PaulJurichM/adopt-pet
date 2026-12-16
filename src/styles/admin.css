@@ -110,3 +110,11 @@ a.link-btn { text-decoration: none; }
 .photo-help { margin-top: 10px; font-size: 15px; line-height: 1.45; }
 .photo-help summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 6px 0; }
 .photo-help p { margin: 8px 0 0; }
+
+/* City field with search */
+.city-picker { position: relative; }
+.city-picker .field { width: 100%; }
+.city-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); max-height: 260px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 4px; }
+.city-list button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 9px 10px; border-radius: 8px; font: inherit; font-weight: 500; color: var(--ink); cursor: pointer; }
+.city-list button.on, .city-list button:hover { background: var(--accent-soft); }
+.city-none { margin: 6px 10px; }

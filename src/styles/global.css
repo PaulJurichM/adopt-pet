@@ -232,3 +232,4 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .report-dialog label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
 .report-dialog .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .report-dialog .hint, .report-dialog h3 { margin: 0; }
+.city-search { flex: 0 1 200px; }

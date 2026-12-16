@@ -112,6 +112,8 @@ const S = {
   photoHelpCamT: { ru: "«Снять»", en: "“Take photo”", ka: "„გადაღება“" },
   photoHelpCam: { ru: "сразу открывает камеру. Если телефон спросит разрешение — нажмите «Разрешить».", en: "opens the camera right away. If the phone asks for permission, tap “Allow”.", ka: "პირდაპირ ხსნის კამერას." },
   photoHelpTips: { ru: "Первое фото станет обложкой — лучше портрет, где хорошо видна мордочка. Большие фото сайт уменьшит сам.", en: "The first photo becomes the cover — a clear face shot works best. Large photos are shrunk automatically.", ka: "პირველი ფოტო იქნება ყდა." },
+  cityPlaceholder: { ru: "Начните вводить название", en: "Start typing a name", ka: "დაიწყეთ აკრეფა" },
+  cityNotListed: { ru: "Такого нет в списке — ничего страшного, сохранится как вы написали.", en: "Not in the list — that's fine, it will be saved as you typed it.", ka: "სიაში არ არის — შეინახება როგორც დაწერეთ." },
   takePhoto: { ru: "Снять", en: "Take photo", ka: "გადაღება" },
   uploading: { ru: "Загружаем…", en: "Uploading…", ka: "იტვირთება…" },
   photoHint: {

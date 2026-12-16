@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { CITIES } from "../cities";
+import { CityPicker } from "./CityPicker";
 import { LANGS, LANG_NAMES, type Lang } from "../i18n";
 import { afterSave, deleteAnimal, must, photoUrl, processImage, sb, type AnimalRow, type Tri } from "./lib";
 import { getLang, s } from "./strings";
@@ -228,9 +228,7 @@ export function AnimalForm({ animal, userId, coord = false, onDone }: { animal: 
             </label>
           )}
           <label>{s("city")}
-            <select class="field" value={a.city} onChange={(e) => set("city", (e.target as HTMLSelectElement).value)}>
-              {Object.entries(CITIES).map(([k, v]) => <option value={k}>{v[getLang()]}</option>)}
-            </select>
+            <CityPicker value={a.city} onChange={(v) => set("city", v)} />
           </label>
           <label>{s("district")}<input class="field" value={a.district} maxLength={60} onInput={(e) => set("district", (e.target as HTMLInputElement).value)} /></label>
         </div>

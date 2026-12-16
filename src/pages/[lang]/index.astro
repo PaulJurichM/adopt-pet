@@ -11,9 +11,13 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Lang;
 const animals = (await getAnimals()).filter((a) => a.status !== "adopted");
-const cities = [...new Set(animals.map((a) => a.city).filter(Boolean))]
-  .map((key) => ({ key, name: cityName(lang, key) }))
-  .sort((a, b) => a.name.localeCompare(b.name));
+// Only cities that have animals now, with how many; a search field once the list gets long
+const cityCount = new Map<string, number>();
+for (const a of animals) if (a.city) cityCount.set(a.city, (cityCount.get(a.city) ?? 0) + 1);
+const cities = [...cityCount]
+  .map(([key, n]) => ({ key, n, name: cityName(lang, key) }))
+  .sort((a, b) => a.name.localeCompare(b.name, lang));
+const CITY_SEARCH_FROM = 11;
 const PAGE = 24;
 ---
 <Layout lang={lang} section="catalog">
@@ -29,10 +33,20 @@ const PAGE = 24;
         <label><input type="radio" name="species" value="dog" /><span>{t(lang, "dogs")}</span></label>
       </div>
       <input class="field search" type="search" name="q" placeholder={t(lang, "search")} aria-label={t(lang, "search")} />
-      <select class="field" name="city" aria-label={t(lang, "city")}>
-        <option value="">{t(lang, "anyCity")}</option>
-        {cities.map((c) => <option value={c.key}>{c.name}</option>)}
-      </select>
+      {cities.length >= CITY_SEARCH_FROM ? (
+        <>
+          <input type="hidden" name="city" />
+          <input class="field city-search" id="city-search" type="search" list="city-dl" autocomplete="off"
+            placeholder={t(lang, "anyCity")} aria-label={t(lang, "city")}
+            data-cities={JSON.stringify(cities.map((c) => [c.key, c.name]))} />
+          <datalist id="city-dl">{cities.map((c) => <option value={c.name} label={`${c.n}`} />)}</datalist>
+        </>
+      ) : (
+        <select class="field" name="city" aria-label={t(lang, "city")}>
+          <option value="">{t(lang, "anyCity")}</option>
+          {cities.map((c) => <option value={c.key}>{c.name} ({c.n})</option>)}
+        </select>
+      )}
     </div>
     <details class="more-filters">
       <summary>⚙ {t(lang, "filters")}</summary>
@@ -91,6 +105,20 @@ const PAGE = 24;
     if (el instanceof RadioNodeList) el.value = v;
     else if (el.type === "checkbox") el.checked = v === "1";
     else el.value = v;
+  }
+  // City search field (shown when there are many cities): keeps the key in the hidden "city" input
+  const citySearch = document.getElementById("city-search");
+  if (citySearch) {
+    const pairs = JSON.parse(citySearch.dataset.cities);
+    const norm = (x) => x.toLowerCase().replace(/ё/g, "е").trim();
+    const hidden = form.elements.namedItem("city");
+    const byKey = new Map(pairs);
+    if (hidden.value) citySearch.value = byKey.get(hidden.value) ?? "";
+    citySearch.addEventListener("input", () => {
+      const v = norm(citySearch.value);
+      const hit = pairs.find(([, name]) => norm(name) === v);
+      hidden.value = hit ? hit[0] : "";
+    });
   }
   if ([...params.keys()].some((k) => !["species", "q", "city"].includes(k))) {
     form.querySelector("details").open = true;
