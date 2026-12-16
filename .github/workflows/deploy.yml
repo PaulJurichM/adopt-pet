@@ -29,10 +29,28 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+
+      # Supabase URL comes from the project ref; the public (anon) key is read with the
+      # access token unless it is set explicitly as a variable.
+      - name: Supabase public config
+        id: sb
+        if: vars.SUPABASE_PROJECT_REF != ''
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          KEY: ${{ vars.PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          echo "url=https://${REF}.supabase.co" >> "$GITHUB_OUTPUT"
+          if [ -z "$KEY" ]; then
+            KEY=$(npx -y supabase@latest projects api-keys --project-ref "$REF" -o json \
+              | jq -r '(map(select(.name=="anon")) + map(select(.type=="publishable")))[0].api_key')
+          fi
+          echo "key=$KEY" >> "$GITHUB_OUTPUT"
+
       - run: npm run build
         env:
-          PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
-          PUBLIC_SUPABASE_ANON_KEY: ${{ vars.PUBLIC_SUPABASE_ANON_KEY }}
+          PUBLIC_SUPABASE_URL: ${{ steps.sb.outputs.url }}
+          PUBLIC_SUPABASE_ANON_KEY: ${{ steps.sb.outputs.key }}
           PUBLIC_TELEGRAM_BOT: ${{ vars.PUBLIC_TELEGRAM_BOT }}
           SITE_URL: ${{ vars.SITE_URL }}
           BASE_PATH: ${{ vars.BASE_PATH }}

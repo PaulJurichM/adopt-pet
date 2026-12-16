@@ -177,7 +177,7 @@ const shortDescr = descr.text.slice(0, 180);
     try {
       const res = await fetch(d.endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json", apikey: d.key!, Authorization: `Bearer ${d.key}` },
+        headers: { "Content-Type": "application/json", apikey: d.key!, ...(d.key!.startsWith("eyJ") ? { Authorization: `Bearer ${d.key}` } : {}) },
         body: JSON.stringify({
           animal_id: d.animal, lang: d.lang,
           name: f.get("name"), contact: f.get("contact"), message: f.get("message"), website: f.get("website"),

@@ -27,7 +27,8 @@ export function serviceClient(): SupabaseClient {
 export function userClient(req: Request): SupabaseClient {
   return createClient(
     Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_ANON_KEY")!,
+    // RLS follows the user JWT in Authorization; the apikey only has to be valid
+    Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     {
       auth: { persistSession: false },
       global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },

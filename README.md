@@ -42,7 +42,7 @@
 
 ### 1. Supabase
 1. Создать проект на supabase.com (вход через GitHub). Регион: Frankfurt (ближе всего к Грузии).
-2. Записать: **Project ref** (из URL проекта), **anon key** (Settings → API), **пароль БД** (задаётся при создании), **Access token** (Account → Access Tokens).
+2. Записать: **Project ref** (из URL проекта), **пароль БД** (задаётся при создании), **Access token** (Account → Access Tokens).
 
 ### 2. GitHub: настройки репозитория
 **Settings → Pages → Source: GitHub Actions.** У личного сайта владельца есть свой домен (malari.me), поэтому каталог открывается по адресу **https://malari.me/adopt-pet/**. Сайт с книгами это не затрагивает.
@@ -51,9 +51,7 @@
 
 | Имя | Значение |
 |---|---|
-| `PUBLIC_SUPABASE_URL` | `https://<ref>.supabase.co` |
-| `PUBLIC_SUPABASE_ANON_KEY` | anon key |
-| `SUPABASE_PROJECT_REF` | ref |
+| `SUPABASE_PROJECT_REF` | ref проекта (URL и публичный ключ сборка получит сама) |
 | `PUBLIC_TELEGRAM_BOT` | имя бота без @ (после шага 4) |
 | `SITE_URL`, `BASE_PATH` | только для своего домена: `https://домен` и `/` |
 
