@@ -4,7 +4,55 @@
 // 2. Asks GitHub Actions to rebuild the public site.
 //
 // Body: { animal_id?: string, rebuild?: boolean }
-import { corsHeaders, dispatchRebuild, json, LANGS, Lang, serviceClient, sha256, userClient } from "../_shared/common.ts";
+import { corsHeaders, dispatchRebuild, escapeHtml, json, LANGS, Lang, serviceClient, sha256, telegramSend, userClient } from "../_shared/common.ts";
+
+const N: Record<Lang, Record<string, string>> = {
+  ru: { review: "🆕 Новая карточка ждёт модерации", del: "🗑 Волонтёр просит удалить карточку", reason: "Причина", by: "Волонтёр", open: "Открыть админку" },
+  en: { review: "🆕 A new card is waiting for review", del: "🗑 A volunteer asks to delete a card", reason: "Reason", by: "Volunteer", open: "Open admin" },
+  ka: { review: "🆕 ახალი ბარათი ელოდება მოდერაციას", del: "🗑 მოხალისე ითხოვს ბარათის წაშლას", reason: "მიზეზი", by: "მოხალისე", open: "ადმინკის გახსნა" },
+};
+
+/** Tell coordinators (who linked the bot) about a card waiting for review or a deletion request. Once per event. */
+async function notifyCoordinators(animalId: string) {
+  const db = serviceClient();
+  const { data: a } = await db
+    .from("animals")
+    .select("id, name, species, moderation, deletion_requested_at, deletion_reason, review_notified_at, deletion_notified_at, profiles!animals_owner_id_fkey(display_name, email)")
+    .eq("id", animalId)
+    .single();
+  if (!a) return;
+  const kinds: ("review" | "del")[] = [];
+  if (a.moderation === "pending" && !a.review_notified_at) kinds.push("review");
+  if (a.deletion_requested_at && !a.deletion_notified_at) kinds.push("del");
+  if (!kinds.length) return;
+
+  const { data: coords } = await db
+    .from("profiles")
+    .select("telegram_chat_id, lang")
+    .eq("role", "coordinator")
+    .eq("status", "approved")
+    .not("telegram_chat_id", "is", null);
+  const site = (Deno.env.get("SITE_URL") ?? "").replace(/\/$/, "");
+  const owner = (a as any).profiles;
+  const who = escapeHtml(owner?.display_name || owner?.email || "?");
+  const icon = a.species === "dog" ? "🐶" : "🐱";
+
+  for (const kind of kinds) {
+    let sent = false;
+    for (const c of coords ?? []) {
+      const l = (LANGS.includes(c.lang as Lang) ? c.lang : "ru") as Lang;
+      const lines = [`<b>${N[l][kind === "review" ? "review" : "del"]}</b>`, `${icon} ${escapeHtml(a.name)}`, `${N[l].by}: ${who}`];
+      if (kind === "del" && a.deletion_reason) lines.push(`${N[l].reason}: ${escapeHtml(a.deletion_reason)}`);
+      if (site) lines.push(`<a href="${site}/admin/">${N[l].open}</a>`);
+      if (await telegramSend(c.telegram_chat_id, lines.join("\n"))) sent = true;
+    }
+    // Mark even with no linked coordinator, so a later bot link doesn't flood old events.
+    await db.from("animals")
+      .update(kind === "review" ? { review_notified_at: new Date().toISOString() } : { deletion_notified_at: new Date().toISOString() })
+      .eq("id", a.id);
+    if (!sent) console.warn("no coordinator received", kind, a.id);
+  }
+}
 
 type I18n = Partial<Record<Lang, string>>;
 
@@ -78,6 +126,10 @@ Deno.serve(async (req) => {
         .eq("id", animalId);
       if (upErr) return json({ error: upErr.message }, 500);
     }
+  }
+
+  if (animalId) {
+    try { await notifyCoordinators(animalId); } catch (e) { console.error("notify failed", e); }
   }
 
   const rebuilt = body.rebuild === false ? false : await dispatchRebuild();

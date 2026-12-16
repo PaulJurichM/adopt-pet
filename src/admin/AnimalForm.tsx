@@ -184,6 +184,7 @@ export function AnimalForm({ animal, userId, coord = false, onDone }: { animal: 
         .update({ deletion_requested_at: on ? new Date().toISOString() : null, deletion_reason: on ? reason!.trim() || null : null })
         .eq("id", id).select("deletion_requested_at").single()) as { deletion_requested_at: string | null };
       setDelReq(row.deletion_requested_at);
+      if (on) await afterSave(id, { rebuild: false }); // notifies coordinators
       setMsg(on ? { kind: "ok", text: s("deleteRequested") } : null);
     } catch (e: any) {
       setMsg({ kind: "err", text: e.message ?? String(e) });

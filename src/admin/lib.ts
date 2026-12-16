@@ -46,9 +46,9 @@ export async function deleteAnimal(id: string) {
   await afterSave();
 }
 
-export async function afterSave(animalId?: string) {
+export async function afterSave(animalId?: string, opts: { rebuild?: boolean } = {}) {
   try {
-    await sb.functions.invoke("after-save", { body: { animal_id: animalId } });
+    await sb.functions.invoke("after-save", { body: { animal_id: animalId, rebuild: opts.rebuild } });
   } catch (e) {
     console.warn("after-save failed", e);
   }
