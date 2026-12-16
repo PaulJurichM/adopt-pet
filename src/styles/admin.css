@@ -76,3 +76,9 @@ a.link-btn { text-decoration: none; }
 .social .btn { width: 100%; }
 .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin: 6px 0 2px; }
 .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+
+/* Warning for in-app browsers (Facebook, Telegram…) */
+.inapp-warn { background: var(--amber-soft); color: var(--ink); border: 1px solid var(--amber); border-radius: 14px; padding: 12px 14px; margin: 0 0 16px; font-size: 15px; }
+.inapp-warn p { margin: 0 0 10px; }
+.inapp-warn b { color: var(--amber); }
+.inapp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

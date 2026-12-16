@@ -50,6 +50,43 @@ function ThemeToggle() {
   );
 }
 
+// In-app browsers (Facebook, Instagram, Messenger, Telegram, Android WebView…)
+// keep their own short-lived storage, so the login is often forgotten there.
+const UA = typeof navigator !== "undefined" ? navigator.userAgent : "";
+const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Telegram|Line\/|MicroMessenger|; wv\)/i.test(UA);
+const IS_ANDROID = /Android/i.test(UA);
+
+function InAppWarning() {
+  const [copied, setCopied] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  if (!IN_APP || hidden) return null;
+  const url = location.href;
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    setCopied(true);
+  }
+  const chrome = `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end`;
+  return (
+    <div class="inapp-warn" role="alert">
+      <p><b>{s("inAppTitle")}</b> {s(IS_ANDROID ? "inAppHintAndroid" : "inAppHintIos")}</p>
+      <div class="inapp-actions">
+        {IS_ANDROID && <a class="btn btn-primary" href={chrome}>{s("inAppOpenChrome")}</a>}
+        <button class="btn btn-ghost" onClick={copy}>{copied ? s("inAppCopied") : s("inAppCopy")}</button>
+        <button class="link-btn" onClick={() => setHidden(true)}>{s("inAppDismiss")}</button>
+      </div>
+    </div>
+  );
+}
+
 function Frame({ children, right }: { children: any; right?: any }) {
   return (
     <div class="admin">
@@ -57,6 +94,7 @@ function Frame({ children, right }: { children: any; right?: any }) {
         <a class="logo" href={`${BASE}${getLang()}/`}>🐾 {s("title")}</a>
         <div class="admin-top-right">{right}<LangPicker /><ThemeToggle /></div>
       </header>
+      <InAppWarning />
       {children}
     </div>
   );
