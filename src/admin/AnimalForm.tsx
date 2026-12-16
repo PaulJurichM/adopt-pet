@@ -65,7 +65,6 @@ export function AnimalForm({ animal, userId, coord = false, onDone }: { animal: 
   const [removed, setRemoved] = useState<PhotoItem[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
-  const [transTab, setTransTab] = useState<Lang>(LANGS.find((l) => l !== a.source_lang)!);
 
   const set = <K extends keyof typeof a>(k: K, v: (typeof a)[K]) => setA((x) => ({ ...x, [k]: v }));
   const setText = (field: "description" | "happy_story", l: Lang, v: string) => {
@@ -75,11 +74,6 @@ export function AnimalForm({ animal, userId, coord = false, onDone }: { animal: 
       return next;
     });
   };
-  const retranslate = (l: Lang) => setA((x) => {
-    const auto = { ...x.auto_translated };
-    delete auto[l];
-    return { ...x, auto_translated: auto, description: { ...x.description, [l]: "" }, happy_story: { ...x.happy_story, [l]: "" } };
-  });
 
   async function addFiles(files: FileList | null) {
     if (!files?.length) return;
@@ -194,12 +188,6 @@ export function AnimalForm({ animal, userId, coord = false, onDone }: { animal: 
   }
 
   const others = LANGS.filter((l) => l !== a.source_lang);
-  const badge = (l: Lang) => {
-    const v = a.auto_translated[l];
-    if (typeof v === "string") return <span class="mini auto">{s("autoBadge")}</span>;
-    if (v === false || a.description[l] || a.happy_story[l]) return <span class="mini manual">{s("manualBadge")}</span>;
-    return null;
-  };
 
   return (
     <div class="admin-form">
@@ -295,7 +283,6 @@ export function AnimalForm({ animal, userId, coord = false, onDone }: { animal: 
             <select class="field" value={a.source_lang} onChange={(e) => {
               const l = (e.target as HTMLSelectElement).value as Lang;
               set("source_lang", l);
-              setTransTab(LANGS.find((x) => x !== l)!);
             }}>
               {LANGS.map((l) => <option value={l}>{LANG_NAMES[l]}</option>)}
             </select>
@@ -316,22 +303,18 @@ export function AnimalForm({ animal, userId, coord = false, onDone }: { animal: 
           </label>
         )}
 
-        <details class="trans">
-          <summary>{s("translations")}</summary>
-          <p class="hint">{s("transHint")}</p>
-          <div class="tabs">
-            {others.map((l) => (
-              <button type="button" class={transTab === l ? "on" : ""} onClick={() => setTransTab(l)}>{LANG_NAMES[l]} {badge(l)}</button>
-            ))}
-          </div>
-          <textarea class="field" rows={5} value={a.description[transTab] ?? ""}
-            onInput={(e) => setText("description", transTab, (e.target as HTMLTextAreaElement).value)} />
-          {a.status === "adopted" && (
-            <textarea class="field" rows={3} placeholder={s("happyStory")} value={a.happy_story[transTab] ?? ""}
-              onInput={(e) => setText("happy_story", transTab, (e.target as HTMLTextAreaElement).value)} />
-          )}
-          <button type="button" class="link-btn" onClick={() => retranslate(transTab)}>↻ {s("retranslate")}</button>
-        </details>
+        {others.map((l) => (
+          <details class="trans" open={!!(a.description[l] || a.happy_story[l])}>
+            <summary>{s(`otherLang_${l}` as any)}</summary>
+            <p class="hint">{s(`otherLangHint_${l}` as any)}</p>
+            <textarea class="field" rows={5} value={a.description[l] ?? ""}
+              onInput={(e) => setText("description", l, (e.target as HTMLTextAreaElement).value)} />
+            {a.status === "adopted" && (
+              <textarea class="field" rows={3} placeholder={s("happyStory")} value={a.happy_story[l] ?? ""}
+                onInput={(e) => setText("happy_story", l, (e.target as HTMLTextAreaElement).value)} />
+            )}
+          </details>
+        ))}
       </section>
 
       {delReq && !coord && <div class="form-msg warn">{s("deletePendingNote")}</div>}
