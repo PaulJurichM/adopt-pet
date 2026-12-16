@@ -72,6 +72,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
         {t(lang, "footer")} · <a href={`${base}admin/`}>{t(lang, "navAdmin")}</a>
         · <a href={`${base}${lang}/privacy/`}>{t(lang, "privacy")}</a>
         · <a href={`${base}${lang}/data-deletion/`}>{t(lang, "dataDeletion")}</a>
+        <div class="made-by">{t(lang, "madeBy")} · <a href="https://malari.me/books/" target="_blank" rel="noopener">{t(lang, "aboutAuthor")} →</a></div>
       </div>
     </footer>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

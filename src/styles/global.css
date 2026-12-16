@@ -201,6 +201,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .legal h2 { font-size: 20px; margin: 26px 0 6px; }
 .legal p { margin: 0 0 10px; }
 .site-footer a { color: inherit; }
+.made-by { margin-top: 8px; font-size: 13px; opacity: .8; }
 :root[data-theme="dark"] .t-dark, :root:not([data-theme="dark"]) .t-light { display: none; }
 
 /* Card with a copy-link button over the photo */
