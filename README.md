@@ -63,7 +63,7 @@
 | `SUPABASE_DB_PASSWORD` | пароль БД |
 | `GH_DISPATCH_TOKEN` | fine-grained token GitHub только на этот репозиторий, право **Contents: Read and write**. Нужен, чтобы сохранение карточки запускало пересборку |
 | `TELEGRAM_BOT_TOKEN` | токен от @BotFather |
-| `TELEGRAM_WEBHOOK_SECRET` | любая случайная строка |
+| `TELEGRAM_WEBHOOK_SECRET` | необязательно: если не задан, вычисляется из токена бота |
 | `GOOGLE_TRANSLATE_API_KEY` | ключ Cloud Translation API (шаг 5) |
 | `IP_SALT` | любая случайная строка |
 
