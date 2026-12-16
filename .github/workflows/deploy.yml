@@ -3,7 +3,7 @@ name: Deploy site
 on:
   push:
     branches: [main]
-    paths-ignore: ["supabase/**", "README.md"]
+    paths-ignore: ["supabase/**", "README.md", ".github/workflows/supabase.yml"]
   repository_dispatch:
     types: [rebuild]          # sent by the after-save function on every change
   schedule:

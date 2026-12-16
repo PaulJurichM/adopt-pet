@@ -3,7 +3,7 @@ name: Deploy Supabase (database + functions)
 on:
   push:
     branches: [main]
-    paths: ["supabase/**"]
+    paths: ["supabase/**", ".github/workflows/supabase.yml"]
   workflow_dispatch:
 
 permissions:
