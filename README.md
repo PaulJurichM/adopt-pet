@@ -80,8 +80,8 @@
 - Site URL: `https://takemehome.top/admin/`
 - Redirect URLs: `https://takemehome.top/admin/**` (и старый `https://malari.me/adopt-pet/admin/**` на время переезда).
 
-**Почта (сделано):** письма для входа уходят через Resend от `noreply@pets.malari.me`.
-- Resend: домен `pets.malari.me` подтверждён. DNS-записи (DKIM `resend._domainkey.pets`, CNAME `send.pets` и `rsend.pets`, DMARC `_dmarc`) лежат в зоне malari.me у NameSilo.
+**Почта (сделано):** письма для входа уходят через Resend от `noreply@takemehome.top`.
+- Resend: домен `takemehome.top` подтверждён (регион Ireland). DNS-записи (DKIM `resend._domainkey`, CNAME `send` и `rsend`, DMARC `_dmarc`) лежат в зоне takemehome.top у NameSilo.
 - Supabase → Authentication → Emails → SMTP Settings: `smtp.resend.com:465`, пользователь `resend`, пароль — API-ключ Resend с правом Sending access.
 - Шаблон «Magic link or OTP» двуязычный (RU/EN), с кодом `{{ .Token }}` в теме и в тексте.
 - Лимит Supabase при своей почте — 30 писем в час, меняется в Authentication → Rate Limits.
