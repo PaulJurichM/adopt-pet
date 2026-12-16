@@ -47,11 +47,23 @@ jobs:
           fi
           echo "key=$KEY" >> "$GITHUB_OUTPUT"
 
+      # Bot username: variable, or asked from Telegram with the token
+      - name: Telegram bot name
+        id: bot
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          BOT: ${{ vars.PUBLIC_TELEGRAM_BOT }}
+        run: |
+          if [ -z "$BOT" ] && [ -n "$TOKEN" ]; then
+            BOT=$(curl -fsS "https://api.telegram.org/bot${TOKEN}/getMe" | jq -r '.result.username // empty') || BOT=""
+          fi
+          echo "name=$BOT" >> "$GITHUB_OUTPUT"
+
       - run: npm run build
         env:
           PUBLIC_SUPABASE_URL: ${{ steps.sb.outputs.url }}
           PUBLIC_SUPABASE_ANON_KEY: ${{ steps.sb.outputs.key }}
-          PUBLIC_TELEGRAM_BOT: ${{ vars.PUBLIC_TELEGRAM_BOT }}
+          PUBLIC_TELEGRAM_BOT: ${{ steps.bot.outputs.name }}
           PUBLIC_AUTH_PROVIDERS: ${{ vars.PUBLIC_AUTH_PROVIDERS }}
           PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
           SITE_URL: ${{ vars.SITE_URL }}
