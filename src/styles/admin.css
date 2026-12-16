@@ -93,3 +93,14 @@ a.link-btn { text-decoration: none; }
 .a2hs-icon { font-size: 24px; line-height: 1; }
 .a2hs-main { flex: 1; }
 .a2hs p { margin: 0 0 8px; }
+
+/* Report a problem */
+.admin-foot { margin: 40px 0 24px; padding-top: 16px; border-top: 1px solid var(--line); text-align: center; }
+.report-btn { color: var(--muted); font-size: 14px; }
+.modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; z-index: 60; }
+.modal { width: min(520px, 100%); margin: 0; }
+.modal .actions { position: static; background: none; padding: 4px 0 0; }
+.modal h3 { text-align: left; }
+.modal textarea { width: 100%; resize: vertical; }
+.bug-text { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tab-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: #d93a3a; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; vertical-align: 1px; }

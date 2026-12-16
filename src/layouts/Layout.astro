@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import { LANGS, LANG_SHORT, t, type Lang } from "../i18n";
-import { IS_DEMO } from "../lib/data";
+import { IS_DEMO, SUPABASE_URL, SUPABASE_ANON_KEY } from "../lib/data";
 import ThemeHead from "../components/ThemeHead.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 
@@ -72,9 +72,27 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
         {t(lang, "footer")} · <a href={`${base}admin/`}>{t(lang, "navAdmin")}</a>
         · <a href={`${base}${lang}/privacy/`}>{t(lang, "privacy")}</a>
         · <a href={`${base}${lang}/data-deletion/`}>{t(lang, "dataDeletion")}</a>
+        {!IS_DEMO && <>· <button type="button" class="link-btn footer-link" id="report-open">{t(lang, "reportBtn")}</button></>}
         <div class="made-by">{t(lang, "madeBy")} · <a href="https://malari.me/books/" target="_blank" rel="noopener">{t(lang, "aboutAuthor")} →</a></div>
       </div>
     </footer>
+    {!IS_DEMO && (
+      <dialog class="report-dialog" id="report" data-endpoint={`${SUPABASE_URL}/functions/v1/report-bug`} data-key={SUPABASE_ANON_KEY} data-lang={lang}
+        data-ok={t(lang, "reportSent")} data-err={t(lang, "reportErr")} data-many={t(lang, "reportTooMany")}>
+        <form class="form" id="report-form">
+          <h3>{t(lang, "reportTitle")}</h3>
+          <p class="hint">{t(lang, "reportHint")}</p>
+          <textarea class="field" name="message" rows="5" maxlength="3000" required placeholder={t(lang, "reportPlaceholder")}></textarea>
+          <label>{t(lang, "reportContact")}<input class="field" name="contact" maxlength="200" autocomplete="email" /></label>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+          <div class="form-msg" id="report-msg" hidden></div>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">{t(lang, "reportSend")}</button>
+            <button class="btn btn-ghost" type="button" id="report-close">{t(lang, "reportCancel")}</button>
+          </div>
+        </form>
+      </dialog>
+    )}
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
     <script>
       async function copy(text: string) {
@@ -104,6 +122,43 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
         clearTimeout(timer);
         timer = window.setTimeout(() => (toast.hidden = true), 1800);
       });
+    </script>
+    <script>
+      const dlg = document.getElementById("report") as HTMLDialogElement | null;
+      const form = document.getElementById("report-form") as HTMLFormElement | null;
+      const msg = document.getElementById("report-msg") as HTMLDivElement | null;
+      if (dlg && form && msg) {
+        const d = dlg.dataset;
+        const show = (kind: string, text: string) => { msg.hidden = false; msg.className = `form-msg ${kind}`; msg.textContent = text; };
+        document.getElementById("report-open")?.addEventListener("click", () => {
+          form.reset(); msg.hidden = true;
+          form.querySelectorAll("textarea, input, button").forEach((el) => ((el as HTMLInputElement).disabled = false));
+          dlg.showModal();
+        });
+        document.getElementById("report-close")?.addEventListener("click", () => dlg.close());
+        dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const f = new FormData(form);
+          const btn = form.querySelector("button[type=submit]") as HTMLButtonElement;
+          btn.disabled = true;
+          try {
+            const res = await fetch(d.endpoint!, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", apikey: d.key!, ...(d.key!.startsWith("eyJ") ? { Authorization: `Bearer ${d.key}` } : {}) },
+              body: JSON.stringify({ message: f.get("message"), contact: f.get("contact"), website: f.get("website"), page: location.href, lang: d.lang }),
+            });
+            if (res.status === 429) { show("err", d.many!); btn.disabled = false; return; }
+            if (!res.ok) throw new Error(String(res.status));
+            form.querySelectorAll("textarea, input").forEach((el) => ((el as HTMLInputElement).disabled = true));
+            show("ok", d.ok!);
+            setTimeout(() => dlg.open && dlg.close(), 2500);
+          } catch {
+            btn.disabled = false;
+            show("err", d.err!);
+          }
+        });
+      }
     </script>
   </body>
 </html>

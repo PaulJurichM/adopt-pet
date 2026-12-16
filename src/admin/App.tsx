@@ -9,7 +9,7 @@ import { getLang, initLang, s, setLang, useLang } from "./strings";
 
 initLang();
 
-type Tab = "animals" | "requests" | "moderation" | "volunteers" | "settings" | "profile";
+type Tab = "animals" | "requests" | "moderation" | "volunteers" | "problems" | "settings" | "profile";
 
 export default function App() {
   useLang();
@@ -143,6 +143,7 @@ function Frame({ children, right }: { children: any; right?: any }) {
       <InAppWarning />
       <HomeScreenHint />
       {children}
+      <footer class="admin-foot"><ReportProblem /></footer>
     </div>
   );
 }
@@ -221,6 +222,22 @@ function Signed({ session }: { session: Session }) {
     if (prof.data && !localStorage.getItem("admin-lang")) setLang(prof.data.lang);
   }, [prof.data?.id]);
 
+  const isCoord = prof.data?.role === "coordinator" && prof.data?.status === "approved";
+  // Badges: what waits for a coordinator
+  const counts = useAsync(async () => {
+    if (!isCoord) return {} as Partial<Record<Tab, number>>;
+    const [p, m] = await Promise.all([
+      sb.from("bug_reports").select("id", { count: "exact", head: true }).is("resolved_at", null),
+      sb.from("animals").select("id", { count: "exact", head: true }).or("moderation.eq.pending,deletion_requested_at.not.is.null"),
+    ]);
+    return { problems: p.count ?? 0, moderation: m.count ?? 0 } as Partial<Record<Tab, number>>;
+  }, [isCoord, tab, editing]);
+  useEffect(() => {
+    if (!isCoord) return;
+    const id = setInterval(counts.reload, 60_000);
+    return () => clearInterval(id);
+  }, [isCoord]);
+
   if (prof.loading && !prof.data) return <Frame right={signOut}><p class="hint">{s("loading")}</p></Frame>;
   if (prof.error || !prof.data) return <Frame right={signOut}><div class="form-msg err">{prof.error}</div></Frame>;
   const me = prof.data;
@@ -237,11 +254,11 @@ function Signed({ session }: { session: Session }) {
 
   const coord = me.role === "coordinator";
   const tabs: Tab[] = coord
-    ? ["animals", "requests", "moderation", "volunteers", "settings", "profile"]
+    ? ["animals", "requests", "moderation", "volunteers", "problems", "settings", "profile"]
     : ["animals", "requests", "profile"];
   const label: Record<Tab, string> = {
     animals: s("tabAnimals"), requests: s("tabRequests"), moderation: s("tabModeration"),
-    volunteers: s("tabVolunteers"), settings: s("tabSettings"), profile: s("tabProfile"),
+    volunteers: s("tabVolunteers"), problems: s("tabProblems"), settings: s("tabSettings"), profile: s("tabProfile"),
   };
 
   return (
@@ -257,12 +274,20 @@ function Signed({ session }: { session: Session }) {
       ) : (
         <>
           <nav class="admin-tabs">
-            {tabs.map((t) => <button class={tab === t ? "on" : ""} onClick={() => setTab(t)}>{label[t]}</button>)}
+            {tabs.map((t) => {
+              const n = counts.data?.[t] ?? 0;
+              return (
+                <button class={tab === t ? "on" : ""} onClick={() => setTab(t)}>
+                  {label[t]}{n > 0 && <span class="tab-badge" aria-label={`(${n})`}>{n > 99 ? "99+" : n}</span>}
+                </button>
+              );
+            })}
           </nav>
           {tab === "animals" && <AnimalsTab me={me} onEdit={setEditing} />}
           {tab === "requests" && <RequestsTab />}
           {tab === "moderation" && coord && <Moderation onEdit={setEditing} />}
           {tab === "volunteers" && coord && <Volunteers me={me} />}
+          {tab === "problems" && coord && <ProblemsTab onChange={counts.reload} />}
           {tab === "settings" && coord && <SettingsTab />}
           {tab === "profile" && <ProfileTab me={me} onSaved={prof.reload} />}
         </>
@@ -316,6 +341,102 @@ function AnimalsTab({ me, onEdit }: { me: Profile; onEdit: (a: AnimalRow | "new"
 }
 
 interface Req { id: string; name: string; contact: string; message: string | null; answers: Record<string, string>; delivered: boolean; created_at: string; animals: { name: string } | null }
+
+function ReportProblem() {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "err" | "many">("idle");
+  async function send(e: Event) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setState("sending");
+    try {
+      const { error } = await sb.functions.invoke("report-bug", {
+        body: { message: text.trim(), page: location.href, lang: getLang() },
+      });
+      if (error) {
+        const status = (error as any).context?.status;
+        setState(status === 429 ? "many" : "err");
+        return;
+      }
+      setState("sent");
+      setText("");
+    } catch {
+      setState("err");
+    }
+  }
+  if (!CONFIGURED) return null;
+  if (!open) return <button class="link-btn report-btn" onClick={() => { setOpen(true); setState("idle"); }}>{s("reportBtn")}</button>;
+  return (
+    <div class="modal-back" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
+      <form class="box modal" onSubmit={send}>
+        <h3>{s("reportTitle")}</h3>
+        {state === "sent" ? (
+          <>
+            <div class="form-msg ok">{s("reportSent")}</div>
+            <div class="actions"><button type="button" class="btn btn-primary" onClick={() => setOpen(false)}>OK</button></div>
+          </>
+        ) : (
+          <>
+            <p class="hint">{s("reportHint")}</p>
+            <textarea class="field" rows={5} maxLength={3000} required autoFocus placeholder={s("reportPlaceholder")}
+              value={text} onInput={(e) => setText((e.target as HTMLTextAreaElement).value)} />
+            {state === "err" && <div class="form-msg err">{s("reportErr")}</div>}
+            {state === "many" && <div class="form-msg err">{s("reportTooMany")}</div>}
+            <div class="actions">
+              <button class="btn btn-primary" disabled={state === "sending" || !text.trim()}>{state === "sending" ? s("saving") : s("reportSend")}</button>
+              <button type="button" class="btn btn-ghost" onClick={() => setOpen(false)}>{s("reportCancel")}</button>
+            </div>
+          </>
+        )}
+      </form>
+    </div>
+  );
+}
+
+interface Bug { id: string; message: string; contact: string | null; page: string | null; device: string | null; created_at: string; resolved_at: string | null; profiles: { display_name: string; email: string } | null }
+
+function ProblemsTab({ onChange }: { onChange: () => void }) {
+  const [done, setDone] = useState(false);
+  const q = useAsync(async () => {
+    let r = sb.from("bug_reports").select("id, message, contact, page, device, created_at, resolved_at, profiles(display_name, email)")
+      .order("created_at", { ascending: false }).limit(200);
+    r = done ? r.not("resolved_at", "is", null) : r.is("resolved_at", null);
+    return must(await r) as unknown as Bug[];
+  }, [done]);
+  async function toggle(b: Bug) {
+    must(await sb.from("bug_reports").update({ resolved_at: b.resolved_at ? null : new Date().toISOString() }).eq("id", b.id));
+    q.reload();
+    onChange();
+  }
+  return (
+    <div>
+      <div class="seg" style="margin-bottom:12px">
+        <label><input type="radio" checked={!done} onChange={() => setDone(false)} /><span>{s("probNew")}</span></label>
+        <label><input type="radio" checked={done} onChange={() => setDone(true)} /><span>{s("probDone")}</span></label>
+      </div>
+      {q.loading && !q.data && <p class="hint">{s("loading")}</p>}
+      {q.error && <div class="form-msg err">{q.error}</div>}
+      {q.data && q.data.length === 0 && <p class="hint">{s("empty")}</p>}
+      <div class="list">
+        {q.data?.map((b) => (
+          <div class="item item-mod">
+            <div class="item-main">
+              <span class="hint">{new Date(b.created_at).toLocaleString(getLang())} · {b.profiles ? `${b.profiles.display_name || "—"} (${b.profiles.email})` : s("probVisitor")}</span>
+              <p class="bug-text">{b.message}</p>
+              {b.contact && <span class="hint">{s("probContact")}: {b.contact}</span>}
+              {b.page && <span class="hint">{s("probPage")}: <a href={b.page} target="_blank" rel="noopener">{b.page.replace(/^https?:\/\/[^/]+/, "") || "/"}</a></span>}
+              {b.device && <span class="hint">{s("probDevice")}: {b.device}</span>}
+            </div>
+            <div class="item-actions">
+              <button class={b.resolved_at ? "btn btn-ghost" : "btn btn-primary"} onClick={() => toggle(b)}>{b.resolved_at ? s("probReopen") : s("probResolve")}</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function RequestsTab() {
   const q = useAsync(async () =>

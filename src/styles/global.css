@@ -221,3 +221,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .card-copy[data-tip]:hover::after, .card-copy[data-tip]:focus-visible::after { opacity: 1; transform: translateY(-50%); }
 @media (hover: none) { .card-copy[data-tip]::after { display: none; } }
+
+/* Report a problem */
+.footer-link { font: inherit; color: inherit; text-decoration: underline; padding: 0; background: none; border: 0; cursor: pointer; }
+.report-dialog { border: 0; border-radius: 18px; padding: 20px; width: min(520px, calc(100% - 32px)); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.report-dialog::backdrop { background: rgba(0,0,0,.45); }
+.report-dialog h3 { margin: 0 0 6px; font-size: 20px; }
+.report-dialog .form { display: grid; gap: 12px; }
+.report-dialog textarea { width: 100%; resize: vertical; }
+.report-dialog label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.report-dialog .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.report-dialog .hint, .report-dialog h3 { margin: 0; }
