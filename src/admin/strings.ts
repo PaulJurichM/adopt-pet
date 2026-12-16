@@ -114,6 +114,7 @@ const S = {
   photoHelpTips: { ru: "Первое фото станет обложкой — лучше портрет, где хорошо видна мордочка. Большие фото сайт уменьшит сам.", en: "The first photo becomes the cover — a clear face shot works best. Large photos are shrunk automatically.", ka: "პირველი ფოტო იქნება ყდა." },
   cityPlaceholder: { ru: "Начните вводить название", en: "Start typing a name", ka: "დაიწყეთ აკრეფა" },
   cityNotListed: { ru: "Такого нет в списке — ничего страшного, сохранится как вы написали.", en: "Not in the list — that's fine, it will be saved as you typed it.", ka: "სიაში არ არის — შეინახება როგორც დაწერეთ." },
+  canDeliver: { ru: "🚗 Можем привезти в другой город Грузии", en: "🚗 We can bring it to another city in Georgia", ka: "🚗 შეგვიძლია სხვა ქალაქში მივიყვანოთ" },
   takePhoto: { ru: "Снять", en: "Take photo", ka: "გადაღება" },
   uploading: { ru: "Загружаем…", en: "Uploading…", ka: "იტვირთება…" },
   photoHint: {

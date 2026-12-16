@@ -29,6 +29,7 @@ const tags = [
   data-cats={a.good_with_cats}
   data-dogs={a.good_with_dogs}
   data-steril={a.sterilized}
+  data-deliver={a.can_deliver ? "1" : ""}
   data-name={a.name.toLowerCase()}
 >
   <a class="card-link" href={href}>
@@ -40,6 +41,7 @@ const tags = [
     <div class="card-title"><h3>{a.name}</h3></div>
     <div class="card-meta">{meta}</div>
     {place && <div class="card-meta">📍 {place}</div>}
+    {a.can_deliver && <div class="card-meta deliver">{t(lang, "canDeliver")}</div>}
     {tags.length > 0 && <div class="tags">{tags.map((x) => <span class="tag">{x}</span>)}</div>}
   </div>
   </a>

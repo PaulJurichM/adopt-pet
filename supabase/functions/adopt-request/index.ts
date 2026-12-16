@@ -11,21 +11,21 @@ const T: Record<Lang, Record<string, string>> = {
   ru: {
     title: "🐾 Новая заявка на",
     name: "Имя", contact: "Контакт", message: "Сообщение",
-    home: "Жильё", pets: "Другие животные", kids: "Дети",
+    home: "Жильё", pets: "Другие животные", kids: "Дети", travel: "Если в другом городе",
     open: "Открыть карточку",
     fallback: "Куратор ещё не подключил бота, заявка пришла координатору. Куратор:",
   },
   en: {
     title: "🐾 New adoption request for",
     name: "Name", contact: "Contact", message: "Message",
-    home: "Home", pets: "Other pets", kids: "Children",
+    home: "Home", pets: "Other pets", kids: "Children", travel: "If in another city",
     open: "Open card",
     fallback: "The curator hasn't connected the bot yet, so this went to coordinators. Curator:",
   },
   ka: {
     title: "🐾 ახალი განაცხადი:",
     name: "სახელი", contact: "კონტაქტი", message: "შეტყობინება",
-    home: "საცხოვრებელი", pets: "სხვა ცხოველები", kids: "ბავშვები",
+    home: "საცხოვრებელი", pets: "სხვა ცხოველები", kids: "ბავშვები", travel: "სხვა ქალაქი",
     open: "ბარათის გახსნა",
     fallback: "კურატორს ბოტი ჯერ არ აქვს დაკავშირებული, განაცხადი კოორდინატორს გადაეგზავნა. კურატორი:",
   },
@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
   const message = clip(body.message, 2000);
   const lang: Lang = LANGS.includes(body.lang) ? body.lang : "ru";
   const answers: Record<string, string> = {};
-  for (const k of ["home", "pets", "kids"]) {
+  for (const k of ["home", "pets", "kids", "travel"]) {
     const v = clip(body.answers?.[k], 200);
     if (v) answers[k] = v;
   }

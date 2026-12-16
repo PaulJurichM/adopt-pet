@@ -30,7 +30,7 @@ export interface AnimalRow {
   id: string; short_id: string; owner_id: string; species: "cat" | "dog"; name: string;
   sex: "male" | "female" | "unknown"; birth_date: string | null; size: "small" | "medium" | "large" | null;
   sterilized: Tri; vaccinated: Tri; good_with_kids: Tri; good_with_cats: Tri; good_with_dogs: Tri;
-  city: string; district: string; status: "looking" | "reserved" | "adopted";
+  city: string; district: string; can_deliver: boolean; status: "looking" | "reserved" | "adopted";
   moderation: "draft" | "pending" | "published" | "rejected"; moderation_note: string | null; deletion_requested_at: string | null; deletion_reason: string | null;
   source_lang: Lang; description: Partial<Record<Lang, string>>; happy_story: Partial<Record<Lang, string>>;
   auto_translated: Record<string, string | false>; updated_at: string; animal_photos?: PhotoRow[];

@@ -75,6 +75,7 @@ const PAGE = 24;
         <label class="chip"><input type="checkbox" name="cats" />{t(lang, "goodWithCats")}</label>
         <label class="chip"><input type="checkbox" name="dogs" />{t(lang, "goodWithDogs")}</label>
         <label class="chip"><input type="checkbox" name="steril" />{t(lang, "onlySterilized")}</label>
+        <label class="chip"><input type="checkbox" name="deliver" />{t(lang, "onlyDeliver")}</label>
         <label class="chip"><input type="checkbox" name="reserved" checked />{t(lang, "showReserved")}</label>
         <button type="reset" class="link-btn">{t(lang, "reset")}</button>
       </div>
@@ -129,7 +130,7 @@ const PAGE = 24;
     const f = form.elements;
     const species = f.species.value;
     const q = f.q.value.trim().toLowerCase();
-    const flags = { kids: f.kids.checked, cats: f.cats.checked, dogs: f.dogs.checked, steril: f.steril.checked };
+    const flags = { kids: f.kids.checked, cats: f.cats.checked, dogs: f.dogs.checked, steril: f.steril.checked, deliver: f.deliver.checked };
     const showReserved = f.reserved.checked;
     let shown = 0, matched = 0;
     for (const c of cards) {
@@ -145,6 +146,7 @@ const PAGE = 24;
         (!flags.cats || d.cats === "yes") &&
         (!flags.dogs || d.dogs === "yes") &&
         (!flags.steril || d.steril === "yes") &&
+        (!flags.deliver || d.deliver === "1") &&
         (showReserved || d.status !== "reserved");
       if (ok) matched++;
       const visible = ok && shown < limit;

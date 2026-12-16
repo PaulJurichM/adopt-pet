@@ -34,6 +34,7 @@ export interface Animal {
   good_with_dogs: Tri;
   city: string;
   district: string;
+  can_deliver: boolean;
   status: "looking" | "reserved" | "adopted";
   source_lang: Lang;
   description: Partial<Record<Lang, string>>;
@@ -52,7 +53,7 @@ export const IS_DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
 const FIELDS = [
   "id", "short_id", "name", "species", "sex", "birth_date", "size",
   "sterilized", "vaccinated", "good_with_kids", "good_with_cats", "good_with_dogs",
-  "city", "district", "status", "source_lang", "description", "happy_story",
+  "city", "district", "can_deliver", "status", "source_lang", "description", "happy_story",
   "auto_translated", "adopted_at", "published_at", "owner_id",
   "animal_photos(path,thumb_path,width,height,position)",
 ].join(",");

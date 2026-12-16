@@ -56,6 +56,7 @@ const shortDescr = descr.text.slice(0, 180);
       <span class={`badge ${a.status}`}>{t(lang, a.status)}</span>
       <h1>{a.name}</h1>
       <p class="sub">{sub}</p>
+      {a.can_deliver && <p class="deliver-note">{t(lang, "canDeliverLong")}</p>}
 
       <dl class="facts">
         {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
@@ -111,6 +112,9 @@ const shortDescr = descr.text.slice(0, 180);
                 </label>
                 <label>{t(lang, "formKids")}
                   <select class="field" name="kids"><option value="">—</option><option>{t(lang, "yes")}</option><option>{t(lang, "no")}</option></select>
+                </label>
+                <label>{t(lang, "formTravel")}
+                  <select class="field" name="travel"><option value="">—</option><option>{t(lang, "travelYes")}</option><option>{t(lang, "travelNo")}</option></select>
                 </label>
               </div>
               <label>{t(lang, "formMessage")}<textarea class="field" name="message" rows="3" maxlength="2000"></textarea></label>
@@ -179,7 +183,7 @@ const shortDescr = descr.text.slice(0, 180);
         body: JSON.stringify({
           animal_id: d.animal, lang: d.lang,
           name: f.get("name"), contact: f.get("contact"), message: f.get("message"), website: f.get("website"),
-          answers: { home: f.get("home"), pets: f.get("pets"), kids: f.get("kids") },
+          answers: { home: f.get("home"), pets: f.get("pets"), kids: f.get("kids"), travel: f.get("travel") },
         }),
       });
       if (!res.ok) throw new Error(String(res.status));

@@ -49,6 +49,7 @@ export function AnimalForm({ animal, userId, coord = false, onDone }: { animal: 
     good_with_dogs: animal?.good_with_dogs ?? "unknown",
     city: animal?.city ?? "tbilisi",
     district: animal?.district ?? "",
+    can_deliver: animal?.can_deliver ?? false,
     status: animal?.status ?? "looking",
     moderation: animal?.moderation ?? "draft",
     moderation_note: animal?.moderation_note ?? null,
@@ -232,6 +233,7 @@ export function AnimalForm({ animal, userId, coord = false, onDone }: { animal: 
           </label>
           <label>{s("district")}<input class="field" value={a.district} maxLength={60} onInput={(e) => set("district", (e.target as HTMLInputElement).value)} /></label>
         </div>
+        <label class="inline check-line"><input type="checkbox" checked={a.can_deliver} onChange={(e) => set("can_deliver", (e.target as HTMLInputElement).checked)} />{s("canDeliver")}</label>
         <div class="grid3">
           <TriSelect label={s("sterilized")} value={a.sterilized} onChange={(v) => set("sterilized", v)} />
           <TriSelect label={s("vaccinated")} value={a.vaccinated} onChange={(v) => set("vaccinated", v)} />

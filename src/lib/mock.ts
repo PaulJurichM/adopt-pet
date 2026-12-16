@@ -75,6 +75,7 @@ export function mockAnimals(): Animal[] {
       good_with_dogs: tri(),
       city,
       district,
+      can_deliver: Math.random() < 0.4,
       status,
       source_lang: "ru",
       description: d,

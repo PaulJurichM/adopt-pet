@@ -233,3 +233,5 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .report-dialog .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .report-dialog .hint, .report-dialog h3 { margin: 0; }
 .city-search { flex: 0 1 200px; }
+.card-meta.deliver { color: var(--accent); font-weight: 600; }
+.deliver-note { display: inline-block; margin: 4px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-weight: 600; font-size: 15px; }
