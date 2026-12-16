@@ -80,6 +80,9 @@ export function Volunteers({ me }: { me: Profile }) {
               {p.role !== "coordinator" && p.status === "approved" && (
                 <button class="link-btn" onClick={() => confirm(`${s("makeCoord")}: ${p.display_name || p.email}?`) && patch(p, { role: "coordinator", trusted: true })}>{s("makeCoord")}</button>
               )}
+              {p.role === "coordinator" && (
+                <button class="link-btn" onClick={() => confirm(`${s("revokeCoord")}: ${p.display_name || p.email}?`) && patch(p, { role: "volunteer" })}>{s("revokeCoord")}</button>
+              )}
             </div>
           )}
         </div>

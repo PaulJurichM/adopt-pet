@@ -133,6 +133,7 @@ const S = {
   trusted: { ru: "Без модерации", en: "Trusted", ka: "სანდო" },
   makeCoord: { ru: "Сделать координатором", en: "Make coordinator", ka: "კოორდინატორად დანიშვნა" },
   coordinator: { ru: "координатор", en: "coordinator", ka: "კოორდინატორი" },
+  revokeCoord: { ru: "Снять права координатора", en: "Remove coordinator role", ka: "კოორდინატორის უფლებების მოხსნა" },
   st_pending: { ru: "ждёт подтверждения", en: "awaiting approval", ka: "ელოდება დადასტურებას" },
   st_approved: { ru: "активен", en: "active", ka: "აქტიური" },
   st_blocked: { ru: "заблокирован", en: "blocked", ka: "დაბლოკილი" },
