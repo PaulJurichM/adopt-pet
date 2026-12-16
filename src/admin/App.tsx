@@ -87,6 +87,52 @@ function InAppWarning() {
   );
 }
 
+// Suggest adding the admin to the phone's home screen, so it always opens
+// in the same place and the sign-in is kept.
+const IS_IOS = /iPhone|iPad|iPod/i.test(UA);
+const IS_MOBILE = IS_IOS || IS_ANDROID;
+const STANDALONE = typeof window !== "undefined" &&
+  (window.matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone === true);
+let installEvent: any = null;
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; });
+}
+const A2HS_KEY = "admin-a2hs-dismissed";
+
+function HomeScreenHint() {
+  const [hidden, setHidden] = useState(() => {
+    try { return localStorage.getItem(A2HS_KEY) === "1"; } catch { return false; }
+  });
+  const [, force] = useState(0);
+  useEffect(() => {
+    const on = () => force((n) => n + 1);
+    window.addEventListener("beforeinstallprompt", on);
+    return () => window.removeEventListener("beforeinstallprompt", on);
+  }, []);
+  if (!IS_MOBILE || STANDALONE || IN_APP || hidden) return null;
+  function dismiss() {
+    try { localStorage.setItem(A2HS_KEY, "1"); } catch { /* private mode */ }
+    setHidden(true);
+  }
+  async function install() {
+    installEvent.prompt();
+    const r = await installEvent.userChoice.catch(() => null);
+    if (r?.outcome === "accepted") dismiss();
+  }
+  return (
+    <div class="a2hs" role="note">
+      <span class="a2hs-icon" aria-hidden="true">📲</span>
+      <div class="a2hs-main">
+        <p><b>{s("a2hsTitle")}</b> {s(IS_IOS ? "a2hsIos" : installEvent ? "a2hsAndroidBtn" : "a2hsAndroid")}</p>
+        <div class="inapp-actions">
+          {installEvent && <button class="btn btn-primary" onClick={install}>{s("a2hsInstall")}</button>}
+          <button class="link-btn" onClick={dismiss}>{s("a2hsDismiss")}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Frame({ children, right }: { children: any; right?: any }) {
   return (
     <div class="admin">
@@ -95,6 +141,7 @@ function Frame({ children, right }: { children: any; right?: any }) {
         <div class="admin-top-right">{right}<LangPicker /><ThemeToggle /></div>
       </header>
       <InAppWarning />
+      <HomeScreenHint />
       {children}
     </div>
   );

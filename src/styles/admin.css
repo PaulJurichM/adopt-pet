@@ -82,3 +82,9 @@ a.link-btn { text-decoration: none; }
 .inapp-warn p { margin: 0 0 10px; }
 .inapp-warn b { color: var(--amber); }
 .inapp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* "Add to home screen" hint */
+.a2hs { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 16px; font-size: 15px; box-shadow: var(--shadow); }
+.a2hs-icon { font-size: 24px; line-height: 1; }
+.a2hs-main { flex: 1; }
+.a2hs p { margin: 0 0 8px; }
