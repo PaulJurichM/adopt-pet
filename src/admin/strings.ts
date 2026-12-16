@@ -104,6 +104,14 @@ const S = {
 
   photos: { ru: "Фото", en: "Photos", ka: "ფოტოები" },
   addPhotos: { ru: "Из галереи", en: "From gallery", ka: "გალერეიდან" },
+  photoHelpTitle: { ru: "Как добавить фото?", en: "How to add photos?", ka: "როგორ დავამატოთ ფოტო?" },
+  photoHelpGalleryT: { ru: "«Из галереи».", en: "“From gallery”.", ka: "„გალერეიდან“." },
+  photoHelpGallery: { ru: "Отметьте нужные фото — можно сразу несколько — и нажмите «Готово» или «Добавить».", en: "Tick the photos you need — several at once is fine — and tap “Done” or “Add”.", ka: "მონიშნეთ ფოტოები და დააჭირეთ „მზადაა“." },
+  photoHelpAndroid: { ru: "откроется окно выбора фото — это и есть галерея. Внизу вкладка «Подборки»: там альбомы «Камера», WhatsApp, Telegram. Привычная «Галерея» — через ⋮ справа вверху → «Обзор».", en: "a photo picker opens — that is your gallery. The “Collections” tab has albums like Camera, WhatsApp, Telegram. For your usual Gallery app: ⋮ at the top right → “Browse”.", ka: "გაიხსნება ფოტოების არჩევა — ეს არის გალერეა." },
+  photoHelpIos: { ru: "выберите «Медиатека», отметьте фото и нажмите «Добавить».", en: "choose “Photo Library”, tick the photos and tap “Add”.", ka: "აირჩიეთ „მედიათეკა“." },
+  photoHelpCamT: { ru: "«Снять»", en: "“Take photo”", ka: "„გადაღება“" },
+  photoHelpCam: { ru: "сразу открывает камеру. Если телефон спросит разрешение — нажмите «Разрешить».", en: "opens the camera right away. If the phone asks for permission, tap “Allow”.", ka: "პირდაპირ ხსნის კამერას." },
+  photoHelpTips: { ru: "Первое фото станет обложкой — лучше портрет, где хорошо видна мордочка. Большие фото сайт уменьшит сам.", en: "The first photo becomes the cover — a clear face shot works best. Large photos are shrunk automatically.", ka: "პირველი ფოტო იქნება ყდა." },
   takePhoto: { ru: "Снять", en: "Take photo", ka: "გადაღება" },
   uploading: { ru: "Загружаем…", en: "Uploading…", ka: "იტვირთება…" },
   photoHint: {

@@ -278,6 +278,14 @@ export function AnimalForm({ animal, userId, coord = false, onDone }: { animal: 
             <span>📸<br />{s("takePhoto")}</span>
           </label>
         </div>
+        <details class="photo-help">
+          <summary>{s("photoHelpTitle")}</summary>
+          <p><b>{s("photoHelpGalleryT")}</b> {s("photoHelpGallery")}</p>
+          <p><b>Android:</b> {s("photoHelpAndroid")}</p>
+          <p><b>iPhone:</b> {s("photoHelpIos")}</p>
+          <p><b>{s("photoHelpCamT")}</b> {s("photoHelpCam")}</p>
+          <p>{s("photoHelpTips")}</p>
+        </details>
       </section>
 
       <section class="box">
