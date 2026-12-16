@@ -103,7 +103,8 @@ const S = {
   adopted: { ru: "Пристроен", en: "Adopted", ka: "სახლი იპოვა" },
 
   photos: { ru: "Фото", en: "Photos", ka: "ფოტოები" },
-  addPhotos: { ru: "Добавить фото", en: "Add photos", ka: "ფოტოს დამატება" },
+  addPhotos: { ru: "Из галереи", en: "From gallery", ka: "გალერეიდან" },
+  takePhoto: { ru: "Снять", en: "Take photo", ka: "გადაღება" },
   uploading: { ru: "Загружаем…", en: "Uploading…", ka: "იტვირთება…" },
   photoHint: {
     ru: "Первое фото — обложка. Стрелками меняется порядок.",

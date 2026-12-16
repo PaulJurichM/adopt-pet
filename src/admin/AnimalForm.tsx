@@ -271,7 +271,11 @@ export function AnimalForm({ animal, userId, coord = false, onDone }: { animal: 
           ))}
           <label class="photo-add">
             <input type="file" accept="image/*" multiple hidden onChange={(e) => { const el = e.target as HTMLInputElement; addFiles(el.files); el.value = ""; }} />
-            <span>📷<br />{s("addPhotos")}</span>
+            <span>🖼️<br />{s("addPhotos")}</span>
+          </label>
+          <label class="photo-add photo-cam">
+            <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const el = e.target as HTMLInputElement; addFiles(el.files); el.value = ""; }} />
+            <span>📸<br />{s("takePhoto")}</span>
           </label>
         </div>
       </section>
