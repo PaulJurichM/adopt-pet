@@ -12,7 +12,7 @@ export const sb: SupabaseClient = CONFIGURED
   ? createClient(URL_!, KEY!, { auth: { persistSession: true, detectSessionInUrl: true } })
   : (null as unknown as SupabaseClient);
 
-export const photoUrl = (path: string) => `${URL_}/storage/v1/object/public/animal-photos/${path}`;
+export const photoUrl = (path: string) => (/^https?:\/\//.test(path) ? path : `${URL_}/storage/v1/object/public/animal-photos/${path}`);
 
 export type Tri = "yes" | "no" | "unknown";
 export interface Profile {

@@ -81,7 +81,8 @@ async function restAll<T>(path: string): Promise<T[]> {
   return out;
 }
 
-const publicUrl = (p: string) => `${SUPABASE_URL}/storage/v1/object/public/animal-photos/${p}`;
+// Absolute URLs (e.g. demo images shipped with the site) are used as is
+const publicUrl = (p: string) => (/^https?:\/\//.test(p) ? p : `${SUPABASE_URL}/storage/v1/object/public/animal-photos/${p}`);
 
 async function load(): Promise<Animal[]> {
   if (IS_DEMO) return mockAnimals();
