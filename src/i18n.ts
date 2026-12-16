@@ -138,8 +138,8 @@ const dict = {
   theme: { ru: "Светлая / тёмная тема", ka: "ღია / მუქი თემა", en: "Light / dark theme" },
   privacy: { ru: "Конфиденциальность", ka: "კონფიდენციალურობა", en: "Privacy" },
   dataDeletion: { ru: "Удаление данных", ka: "მონაცემების წაშლა", en: "Data deletion" },
-  madeBy: { ru: "Сайт сделан волонтёром", ka: "საიტი შექმნა მოხალისემ", en: "Built by a volunteer" },
-  aboutAuthor: { ru: "о нём", ka: "მის შესახებ", en: "about" },
+  madeBy: { ru: "Автор сайта пишет книги", ka: "საიტის ავტორი წიგნებს წერს", en: "The site's creator also writes books" },
+  aboutAuthor: { ru: "почитать", ka: "წაკითხვა", en: "read" },
   demoBanner: {
     ru: "Демо-данные: животные ненастоящие.",
     ka: "სადემონსტრაციო მონაცემები: ცხოველები ნამდვილი არ არიან.",
