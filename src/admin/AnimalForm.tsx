@@ -133,7 +133,7 @@ export function AnimalForm({ animal, userId, coord = false, onDone }: { animal: 
       };
       const { moderation_note, ...payload } = row;
       const saved = isNew
-        ? must(await sb.from("animals").insert({ id, ...payload }).select("moderation").single())
+        ? must(await sb.from("animals").insert({ id, owner_id: userId, ...payload }).select("moderation").single())
         : must(await sb.from("animals").update(payload).eq("id", id).select("moderation").single());
 
       // Photos: drop removed rows, upsert the rest in order
