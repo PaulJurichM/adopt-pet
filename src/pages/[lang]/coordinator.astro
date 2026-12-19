@@ -1,0 +1,134 @@
+---
+// Application form for future coordinators. Not linked from the site menu: shared by direct link.
+import Layout from "../../layouts/Layout.astro";
+import { LANGS, type Lang } from "../../i18n";
+import { IS_DEMO, SUPABASE_URL, SUPABASE_ANON_KEY } from "../../lib/data";
+import { QUESTIONS, SECTIONS, pick } from "../../coordinatorForm";
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+const T = {
+  title: { ru: "Анкета координатора", en: "Coordinator application" },
+  lead: {
+    ru: "Координаторы проверяют новые карточки в каталоге и подключают новых волонтёров. Расскажите о себе — мы прочитаем анкету и свяжемся с вами. Поля со звёздочкой обязательны.",
+    en: "Coordinators review new listings in the catalog and bring in new volunteers. Tell us about yourself: we'll read your answers and get in touch. Fields with an asterisk are required.",
+  },
+  name: { ru: "Как вас зовут", en: "Your name" },
+  contact: { ru: "Как с вами связаться", en: "How to reach you" },
+  contactHint: { ru: "Telegram, телефон или email", en: "Telegram, phone or email" },
+  consent: {
+    ru: "Я согласен(на), что мои ответы увидят координаторы проекта, и ознакомлен(а) с",
+    en: "I agree that the project's coordinators will see my answers, and I have read the",
+  },
+  privacy: { ru: "политикой конфиденциальности", en: "privacy policy" },
+  send: { ru: "Отправить анкету", en: "Send application" },
+  sending: { ru: "Отправляем…", en: "Sending…" },
+  ok: {
+    ru: "Спасибо! Анкета отправлена. Мы свяжемся с вами, обычно в течение нескольких дней.",
+    en: "Thank you! Your application has been sent. We'll get in touch, usually within a few days.",
+  },
+  err: { ru: "Не получилось отправить. Попробуйте ещё раз чуть позже.", en: "Couldn't send. Please try again a bit later." },
+  many: { ru: "Слишком много отправок. Попробуйте через час.", en: "Too many attempts. Please try again in an hour." },
+  demo: { ru: "Это демо-версия сайта: анкета не отправится.", en: "This is a demo of the site: the form won't be sent." },
+};
+const tt = (x: { ru: string; en: string }) => (x as Record<string, string>)[lang] ?? x.en;
+const endpoint = `${SUPABASE_URL}/functions/v1/coordinator-apply`;
+---
+<Layout lang={lang} title={tt(T.title)} path="coordinator/" noindex>
+  <article class="apply">
+    <h1>{tt(T.title)}</h1>
+    <p class="lead">{tt(T.lead)}</p>
+    {IS_DEMO && <div class="form-msg err">{tt(T.demo)}</div>}
+    <form class="form" id="apply-form" data-endpoint={endpoint} data-key={SUPABASE_ANON_KEY} data-lang={lang}
+      data-ok={tt(T.ok)} data-err={tt(T.err)} data-many={tt(T.many)} data-sending={tt(T.sending)}>
+      <label><span>{tt(T.name)} <span class="req" aria-hidden="true">*</span></span>
+        <input class="field" name="name" maxlength="200" required autocomplete="name" />
+      </label>
+      <label><span>{tt(T.contact)} <span class="req" aria-hidden="true">*</span></span>
+        <span class="hint">{tt(T.contactHint)}</span>
+        <input class="field" name="contact" maxlength="300" required />
+      </label>
+
+      {SECTIONS.map((sec) => (
+        <>
+          <h2>{pick(lang, sec.title)}</h2>
+          {QUESTIONS.filter((q) => q.section === sec.key).map((q) =>
+            q.kind === "choice" || q.kind === "multi" ? (
+              <fieldset>
+                <legend>{pick(lang, q.label)} {q.required && <span class="req" aria-hidden="true">*</span>}</legend>
+                {q.options!.map((o, i) => (
+                  <label class="opt">
+                    <input type={q.kind === "choice" ? "radio" : "checkbox"} name={`a_${q.key}`} value={o.value}
+                      required={q.kind === "choice" && q.required && i === 0} />
+                    {pick(lang, o.label)}
+                  </label>
+                ))}
+              </fieldset>
+            ) : (
+              <label><span>{pick(lang, q.label)} {q.required && <span class="req" aria-hidden="true">*</span>}</span>
+                {q.hint && <span class="hint">{pick(lang, q.hint)}</span>}
+                {q.kind === "textarea"
+                  ? <textarea class="field" name={`a_${q.key}`} rows="3" maxlength="3000" required={q.required}></textarea>
+                  : <input class="field" name={`a_${q.key}`} maxlength="300" required={q.required} />}
+              </label>
+            ),
+          )}
+        </>
+      ))}
+
+      <label class="consent">
+        <input type="checkbox" name="consent" required />
+        <span>{tt(T.consent)} <a href={`${base}${lang}/privacy/`} target="_blank" rel="noopener">{tt(T.privacy)}</a>.</span>
+      </label>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+      <div class="form-msg" id="apply-msg" role="status" hidden></div>
+      <div><button class="btn btn-primary" type="submit" id="apply-send" disabled={IS_DEMO}>{tt(T.send)}</button></div>
+    </form>
+  </article>
+</Layout>
+
+<script>
+  const form = document.getElementById("apply-form") as HTMLFormElement | null;
+  const msg = document.getElementById("apply-msg") as HTMLDivElement | null;
+  const btn = document.getElementById("apply-send") as HTMLButtonElement | null;
+  if (form && msg && btn) {
+    const d = form.dataset;
+    const label = btn.textContent ?? "";
+    const show = (kind: string, text: string) => { msg.hidden = false; msg.className = `form-msg ${kind}`; msg.textContent = text; };
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const answers: Record<string, string | string[]> = {};
+      for (const key of new Set([...fd.keys()].filter((k) => k.startsWith("a_")))) {
+        const all = fd.getAll(key).map(String).filter(Boolean);
+        const k = key.slice(2);
+        const el = form.elements.namedItem(key);
+        const isMulti = el instanceof RadioNodeList && (el[0] as HTMLInputElement)?.type === "checkbox";
+        if (all.length) answers[k] = isMulti ? all : all[0];
+      }
+      btn.disabled = true; btn.textContent = d.sending ?? label; msg.hidden = true;
+      try {
+        const res = await fetch(d.endpoint!, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: d.key ?? "", Authorization: `Bearer ${d.key ?? ""}` },
+          body: JSON.stringify({ name: fd.get("name"), contact: fd.get("contact"), lang: d.lang, answers, website: fd.get("website") }),
+        });
+        if (res.ok) {
+          form.querySelectorAll("input, textarea, button").forEach((el) => ((el as HTMLInputElement).disabled = true));
+          btn.textContent = label;
+          show("ok", d.ok ?? "OK");
+          msg.scrollIntoView({ block: "center" });
+          return;
+        }
+        show("err", res.status === 429 ? d.many ?? "" : d.err ?? "");
+      } catch {
+        show("err", d.err ?? "");
+      }
+      btn.disabled = false; btn.textContent = label;
+    });
+  }
+</script>

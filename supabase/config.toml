@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.report-bug]
 verify_jwt = false
+
+[functions.coordinator-apply]
+verify_jwt = false

@@ -13,9 +13,11 @@ interface Props {
   /** path after /<lang>/, used by the language switcher, e.g. "pets/abc123/" */
   path?: string;
   section?: "catalog" | "happy" | "pet";
+  /** keep the page out of search engines (e.g. pages shared only by direct link) */
+  noindex?: boolean;
 }
 
-const { lang, title, description, image, path = "", section } = Astro.props;
+const { lang, title, description, image, path = "", section, noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const fullTitle = title ? `${title} · ${t(lang, "siteName")}` : `${t(lang, "siteName")} — ${t(lang, "tagline")}`;
 const desc = description ?? t(lang, "tagline");
@@ -30,6 +32,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     <ThemeHead />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     {LANGS.map((l) => <link rel="alternate" hreflang={l} href={new URL(`${base}${l}/${path}`, Astro.site).href} />)}
     <meta property="og:type" content="website" />

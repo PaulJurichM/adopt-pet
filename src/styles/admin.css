@@ -120,3 +120,11 @@ a.link-btn { text-decoration: none; }
 .city-none { margin: 6px 10px; }
 .check-line { display: flex; align-items: center; gap: 10px; font-weight: 600; margin-top: 4px; }
 .check-line input { width: 20px; height: 20px; }
+
+/* Candidates (coordinator applications) */
+.cand-link { margin-bottom: 12px; font-size: 14px; overflow-wrap: anywhere; }
+.cand details { margin-top: 8px; }
+.cand summary { cursor: pointer; font-weight: 600; color: var(--accent); min-height: 32px; display: flex; align-items: center; }
+.cand-sec h4 { margin: 12px 0 4px; font-size: 15px; }
+.cand-qa { margin-bottom: 6px; }
+.cand-note { display: grid; gap: 4px; margin: 12px 0 8px; }

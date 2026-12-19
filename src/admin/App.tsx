@@ -3,13 +3,14 @@ import { useEffect, useState } from "preact/hooks";
 import { cityName } from "../cities";
 import { LANGS, LANG_NAMES, type Lang } from "../i18n";
 import { AnimalForm } from "./AnimalForm";
+import { CandidatesTab } from "./Candidates";
 import { Moderation, SettingsTab, Volunteers } from "./Coordinator";
 import { BASE, BOT, CONFIGURED, PROVIDERS, afterSave, must, photoUrl, sb, useAsync, type AnimalRow, type Profile } from "./lib";
 import { getLang, initLang, s, setLang, useLang } from "./strings";
 
 initLang();
 
-type Tab = "animals" | "requests" | "moderation" | "volunteers" | "problems" | "settings" | "profile";
+type Tab = "animals" | "requests" | "moderation" | "volunteers" | "candidates" | "problems" | "settings" | "profile";
 
 export default function App() {
   useLang();
@@ -236,14 +237,16 @@ function Signed({ session }: { session: Session }) {
     if (!isActive) return {} as Partial<Record<Tab, number>>;
     const { data: me } = await sb.from("profiles").select("requests_seen_at").eq("id", uid).single();
     const reqQ = sb.from("adoption_requests").select("id", { count: "exact", head: true });
-    const [r, p, m, v] = await Promise.all([
+    const [r, p, m, v, c] = await Promise.all([
       me ? reqQ.gt("created_at", me.requests_seen_at) : Promise.resolve({ count: 0 }),
       isCoord ? sb.from("bug_reports").select("id", { count: "exact", head: true }).is("resolved_at", null) : Promise.resolve({ count: 0 }),
       isCoord ? sb.from("animals").select("id", { count: "exact", head: true }).or("moderation.eq.pending,deletion_requested_at.not.is.null") : Promise.resolve({ count: 0 }),
       // New volunteers waiting for approval: the sign-up screen promises an answer within 24–48 hours
       isCoord ? sb.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending") : Promise.resolve({ count: 0 }),
+      // Coordinator applications not yet reviewed
+      isCoord ? sb.from("coordinator_applications").select("id", { count: "exact", head: true }).is("reviewed_at", null) : Promise.resolve({ count: 0 }),
     ]);
-    return { requests: tab === "requests" ? 0 : r.count ?? 0, problems: p.count ?? 0, moderation: m.count ?? 0, volunteers: v.count ?? 0 } as Partial<Record<Tab, number>>;
+    return { requests: tab === "requests" ? 0 : r.count ?? 0, problems: p.count ?? 0, moderation: m.count ?? 0, volunteers: v.count ?? 0, candidates: c.count ?? 0 } as Partial<Record<Tab, number>>;
   }, [isActive, isCoord, tab, editing]);
   useEffect(() => {
     if (!isActive) return;
@@ -267,11 +270,11 @@ function Signed({ session }: { session: Session }) {
 
   const coord = me.role === "coordinator";
   const tabs: Tab[] = coord
-    ? ["animals", "requests", "moderation", "volunteers", "problems", "settings", "profile"]
+    ? ["animals", "requests", "moderation", "volunteers", "candidates", "problems", "settings", "profile"]
     : ["animals", "requests", "profile"];
   const label: Record<Tab, string> = {
     animals: s("tabAnimals"), requests: s("tabRequests"), moderation: s("tabModeration"),
-    volunteers: s("tabVolunteers"), problems: s("tabProblems"), settings: s("tabSettings"), profile: s("tabProfile"),
+    volunteers: s("tabVolunteers"), candidates: s("tabCandidates"), problems: s("tabProblems"), settings: s("tabSettings"), profile: s("tabProfile"),
   };
 
   return (
@@ -300,6 +303,7 @@ function Signed({ session }: { session: Session }) {
           {tab === "requests" && <RequestsTab seenBefore={reqSeenBefore} />}
           {tab === "moderation" && coord && <Moderation onEdit={setEditing} />}
           {tab === "volunteers" && coord && <Volunteers me={me} />}
+          {tab === "candidates" && coord && <CandidatesTab uid={uid} onChange={counts.reload} />}
           {tab === "problems" && coord && <ProblemsTab onChange={counts.reload} />}
           {tab === "settings" && coord && <SettingsTab />}
           {tab === "profile" && <ProfileTab me={me} onSaved={prof.reload} />}
