@@ -28,9 +28,9 @@ const S = {
   signOut: { ru: "Выйти", en: "Sign out", ka: "გასვლა" },
   toSite: { ru: "На сайт", en: "To the site", ka: "საიტზე" },
   pending: {
-    ru: "Спасибо за регистрацию! Координатор скоро подтвердит доступ. А пока заполните профиль.",
-    en: "Thanks for signing up! A coordinator will approve your access soon. Meanwhile, fill in your profile.",
-    ka: "გმადლობთ რეგისტრაციისთვის! კოორდინატორი მალე დაადასტურებს წვდომას. მანამდე შეავსეთ პროფილი.",
+    ru: "Заявка отправлена! Координатор подтвердит доступ — обычно в течение 24–48 часов. А пока заполните профиль: так координатору проще вас узнать.",
+    en: "Request sent! A coordinator will approve your access, usually within 24–48 hours. Meanwhile, fill in your profile: it helps the coordinator know who you are.",
+    ka: "მოთხოვნა გაგზავნილია! კოორდინატორი დაადასტურებს წვდომას, ჩვეულებრივ 24–48 საათში. მანამდე შეავსეთ პროფილი.",
   },
   blocked: { ru: "Доступ закрыт. Свяжитесь с координатором.", en: "Access is blocked. Contact a coordinator.", ka: "წვდომა დაბლოკილია. დაუკავშირდით კოორდინატორს." },
 

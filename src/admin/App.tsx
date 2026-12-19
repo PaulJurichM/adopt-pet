@@ -236,12 +236,14 @@ function Signed({ session }: { session: Session }) {
     if (!isActive) return {} as Partial<Record<Tab, number>>;
     const { data: me } = await sb.from("profiles").select("requests_seen_at").eq("id", uid).single();
     const reqQ = sb.from("adoption_requests").select("id", { count: "exact", head: true });
-    const [r, p, m] = await Promise.all([
+    const [r, p, m, v] = await Promise.all([
       me ? reqQ.gt("created_at", me.requests_seen_at) : Promise.resolve({ count: 0 }),
       isCoord ? sb.from("bug_reports").select("id", { count: "exact", head: true }).is("resolved_at", null) : Promise.resolve({ count: 0 }),
       isCoord ? sb.from("animals").select("id", { count: "exact", head: true }).or("moderation.eq.pending,deletion_requested_at.not.is.null") : Promise.resolve({ count: 0 }),
+      // New volunteers waiting for approval: the sign-up screen promises an answer within 24–48 hours
+      isCoord ? sb.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending") : Promise.resolve({ count: 0 }),
     ]);
-    return { requests: tab === "requests" ? 0 : r.count ?? 0, problems: p.count ?? 0, moderation: m.count ?? 0 } as Partial<Record<Tab, number>>;
+    return { requests: tab === "requests" ? 0 : r.count ?? 0, problems: p.count ?? 0, moderation: m.count ?? 0, volunteers: v.count ?? 0 } as Partial<Record<Tab, number>>;
   }, [isActive, isCoord, tab, editing]);
   useEffect(() => {
     if (!isActive) return;
