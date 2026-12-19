@@ -4,6 +4,7 @@ import { cityName } from "../cities";
 import { LANGS, LANG_NAMES, type Lang } from "../i18n";
 import { AnimalForm } from "./AnimalForm";
 import { CandidatesTab } from "./Candidates";
+import { CatalogHealth } from "./CatalogHealth";
 import { Moderation, SettingsTab, Volunteers } from "./Coordinator";
 import { BASE, BOT, CONFIGURED, PROVIDERS, afterSave, must, photoUrl, sb, useAsync, type AnimalRow, type Profile } from "./lib";
 import { getLang, initLang, s, setLang, useLang } from "./strings";
@@ -324,6 +325,7 @@ function AnimalsTab({ me, onEdit }: { me: Profile; onEdit: (a: AnimalRow | "new"
 
   return (
     <div>
+      {coord && <CatalogHealth />}
       <div class="row-between" style="margin-bottom:12px">
         <button class="btn btn-primary" onClick={() => onEdit("new")}>{s("add")}</button>
         {coord && (

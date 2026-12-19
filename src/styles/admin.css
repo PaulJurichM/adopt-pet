@@ -128,3 +128,12 @@ a.link-btn { text-decoration: none; }
 .cand-sec h4 { margin: 12px 0 4px; font-size: 15px; }
 .cand-qa { margin-bottom: 6px; }
 .cand-note { display: grid; gap: 4px; margin: 12px 0 8px; }
+
+/* Catalog readiness (coordinators, top of the cards tab) */
+.health-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; }
+.health-list li { display: flex; align-items: baseline; gap: 8px; font-size: 15px; padding: 4px 0; }
+.health-label { flex: 1; color: var(--ink); }
+.health-mark { width: 18px; text-align: center; font-weight: 700; }
+.health-list li.ok .health-mark { color: var(--green); }
+.health-list li.no .health-mark { color: var(--muted); }
+.health-list li.no b { color: var(--muted); }
