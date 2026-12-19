@@ -1,0 +1,23 @@
+---
+// Short public address for volunteers and coordinators: /volunteer/ → /admin/.
+// Used in social posts, where "admin" reads like a staff-only door.
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const target = `${base}admin/`;
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Вход для волонтёров · Volunteer sign-in</title>
+    <link rel="canonical" href={target} />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <script define:vars={{ target }}>
+      location.replace(target + location.search + location.hash);
+    </script>
+  </head>
+  <body>
+    <p><a href={target}>Вход для волонтёров · Volunteer sign-in</a></p>
+  </body>
+</html>
