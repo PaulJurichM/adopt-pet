@@ -142,7 +142,7 @@ const dict = {
     en: "Made by volunteers. Want to list an animal? Contact a coordinator.",
   },
   helpNav: { ru: "Как помочь", ka: "როგორ დაგვეხმაროთ", en: "How to help" },
-  helpBanner: { ru: "Каталогу нужны волонтёры и ваши репосты.", ka: "კატალოგს მოხალისეები სჭირდება.", en: "The catalog needs volunteers and your reposts." },
+  helpBanner: { ru: "Каталогу нужны волонтёры и ваши репосты. Денег мы не собираем.", ka: "კატალოგს მოხალისეები სჭირდება.", en: "The catalog needs volunteers and your reposts. We don't collect money." },
   helpBannerLink: { ru: "Как помочь", ka: "როგორ დაგვეხმაროთ", en: "How to help" },
   close: { ru: "Закрыть", ka: "დახურვა", en: "Close" },
   theme: { ru: "Светлая / тёмная тема", ka: "ღია / მუქი თემა", en: "Light / dark theme" },
