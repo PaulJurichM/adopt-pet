@@ -74,7 +74,8 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     </main>
     <footer class="site-footer">
       <div class="wrap">
-        {t(lang, "footer")} · <a href={`${base}admin/`}>{t(lang, "navAdmin")}</a>
+        {t(lang, "footer")} <a href={`${base}volunteer/`}>{t(lang, "footerAdd")}</a>
+        · <a href={`${base}admin/`}>{t(lang, "navAdmin")}</a>
         · <a href={`${base}${lang}/help/`}>{t(lang, "helpNav")}</a>
         · <a href={`${base}${lang}/privacy/`}>{t(lang, "privacy")}</a>
         · <a href={`${base}${lang}/data-deletion/`}>{t(lang, "dataDeletion")}</a>
