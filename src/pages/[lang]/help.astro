@@ -1,0 +1,81 @@
+---
+// "How to help": the open-beta call for volunteers, coordinators and reposts.
+import Layout from "../../layouts/Layout.astro";
+import { LANGS, t, type Lang } from "../../i18n";
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const home = new URL(`${base}${lang}/`, Astro.site).href;
+
+const T = {
+  title: { ru: "Нам нужна ваша помощь", en: "We need your help" },
+  lead: {
+    ru: "Сайт работает в режиме открытого бета-теста. Это бесплатный некоммерческий каталог кошек и собак в Грузии, которые ищут дом. Мы делаем его на энтузиазме, чтобы человек, который хочет взять животное, нашёл его за пару минут, а не листал десятки чатов.",
+    en: "The site is in open beta. It is a free, non-commercial catalog of cats and dogs in Georgia looking for a home. We build it in our spare time so that anyone who wants to adopt can find their pet in a couple of minutes instead of scrolling through dozens of chats.",
+  },
+  whyH: { ru: "Почему именно сейчас", en: "Why now" },
+  why: {
+    ru: "В декабре 2026 года в Грузии приняли поправки к закону о домашних животных. С 1 марта 2027 года бездомные животные под опекой должны будут жить на огороженной территории. Многим из тех, о ком сейчас заботятся на улице, скоро понадобится настоящий дом. Чем раньше их увидят будущие хозяева, тем лучше.",
+    en: "In December 2026 Georgia adopted amendments to its Law on Domestic Animals. From 1 March 2027, stray animals under guardianship will have to live in an enclosed area. Many of those now cared for on the street will soon need a real home. The sooner future owners see them, the better.",
+  },
+  volH: { ru: "🐶 Станьте волонтёром", en: "🐶 Become a volunteer" },
+  vol: {
+    ru: "Знаете кошку или собаку, которая ищет дом? Добавьте её в каталог: фото, пара слов о характере, контакт. Для входа нужна только почта, паролей нет. Заявку нового волонтёра обычно подтверждают в течение 24–48 часов.",
+    en: "Know a cat or a dog looking for a home? Add them to the catalog: photos, a few words about their character, a contact. You only need an email to sign in, no passwords. New volunteers are usually approved within 24–48 hours.",
+  },
+  volBtn: { ru: "Добавить животное", en: "Add an animal" },
+  cooH: { ru: "🤝 Станьте координатором", en: "🤝 Become a coordinator" },
+  coo: {
+    ru: "Координаторы проверяют новые объявления и подключают новых волонтёров. Заполните анкету: мы прочитаем её и свяжемся с вами.",
+    en: "Coordinators review new listings and bring in new volunteers. Fill in the application form: we'll read it and get in touch.",
+  },
+  cooBtn: { ru: "Заполнить анкету", en: "Fill in the application" },
+  shareH: { ru: "📣 Расскажите о сайте", en: "📣 Spread the word" },
+  share: {
+    ru: "Поделитесь ссылкой в соцсетях, в районных и волонтёрских чатах, в группах экспатов. Каталог работает, только если о нём знают.",
+    en: "Share the link on social media, in neighbourhood and volunteer chats, in expat groups. The catalog only works if people know about it.",
+  },
+  shareText: { ru: "Кошки и собаки в Грузии, которые ищут дом", en: "Cats and dogs in Georgia looking for a home" },
+  outro: {
+    ru: "Это бета-версия, и что-то может работать не идеально. Если увидите ошибку, нажмите «Сообщить о проблеме» внизу страницы. Когда проект заработает в полную силу, мы хотим передать его в хорошие руки, людям, которые будут его развивать.",
+    en: "This is a beta, so some things may not work perfectly. If you spot a problem, use “Report a problem” at the bottom of the page. Once the project is running at full strength, we want to hand it over to good people who will keep developing it.",
+  },
+  thanks: { ru: "Спасибо, что помогаете ❤️", en: "Thank you for helping ❤️" },
+};
+const tt = (x: { ru: string; en: string }) => (x as Record<string, string>)[lang] ?? x.en;
+const u = encodeURIComponent(home);
+const txt = encodeURIComponent(tt(T.shareText));
+---
+<Layout lang={lang} title={tt(T.title)} description={tt(T.lead)} path="help/" section="help">
+  <article class="legal help">
+    <h1>{tt(T.title)}</h1>
+    <p class="lead">{tt(T.lead)}</p>
+    <h2>{tt(T.whyH)}</h2>
+    <p>{tt(T.why)}</p>
+    <section class="panel">
+      <h2>{tt(T.volH)}</h2>
+      <p>{tt(T.vol)}</p>
+      <a class="btn btn-primary" href={`${base}volunteer/`}>{tt(T.volBtn)}</a>
+    </section>
+    <section class="panel">
+      <h2>{tt(T.cooH)}</h2>
+      <p>{tt(T.coo)}</p>
+      <a class="btn btn-ghost" href={`${base}${lang}/coordinator/`}>{tt(T.cooBtn)}</a>
+    </section>
+    <section class="panel">
+      <h2>{tt(T.shareH)}</h2>
+      <p>{tt(T.share)}</p>
+      <div class="contact-btns">
+        <button type="button" class="btn btn-primary copy-link" data-href={home} data-done={t(lang, "copied")}>{t(lang, "copyLink")}</button>
+        <a class="btn btn-ghost" href={`https://www.facebook.com/sharer/sharer.php?u=${u}`} target="_blank" rel="noopener">Facebook</a>
+        <a class="btn btn-ghost" href={`https://t.me/share/url?url=${u}&text=${txt}`} target="_blank" rel="noopener">Telegram</a>
+        <a class="btn btn-ghost" href={`https://wa.me/?text=${txt}%20${u}`} target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </section>
+    <p class="outro">{tt(T.outro)}</p>
+    <p><b>{tt(T.thanks)}</b></p>
+  </article>
+</Layout>

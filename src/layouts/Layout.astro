@@ -3,6 +3,7 @@ import "../styles/global.css";
 import { LANGS, LANG_SHORT, t, type Lang } from "../i18n";
 import { IS_DEMO, SUPABASE_URL, SUPABASE_ANON_KEY } from "../lib/data";
 import ThemeHead from "../components/ThemeHead.astro";
+import HelpBanner from "../components/HelpBanner.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
   image?: string;
   /** path after /<lang>/, used by the language switcher, e.g. "pets/abc123/" */
   path?: string;
-  section?: "catalog" | "happy" | "pet";
+  section?: "catalog" | "happy" | "pet" | "help";
   /** keep the page out of search engines (e.g. pages shared only by direct link) */
   noindex?: boolean;
 }
@@ -46,6 +47,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
   </head>
   <body>
     {IS_DEMO && <div class="demo-banner">{t(lang, "demoBanner")}</div>}
+    {section !== "help" && <HelpBanner lang={lang} href={`${base}${lang}/help/`} />}
     <header class="site-header">
       <div class="wrap">
         <a class="logo" href={`${base}${lang}/`}>
@@ -73,6 +75,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     <footer class="site-footer">
       <div class="wrap">
         {t(lang, "footer")} · <a href={`${base}admin/`}>{t(lang, "navAdmin")}</a>
+        · <a href={`${base}${lang}/help/`}>{t(lang, "helpNav")}</a>
         · <a href={`${base}${lang}/privacy/`}>{t(lang, "privacy")}</a>
         · <a href={`${base}${lang}/data-deletion/`}>{t(lang, "dataDeletion")}</a>
         {!IS_DEMO && <>· <button type="button" class="link-btn footer-link" id="report-open">{t(lang, "reportBtn")}</button></>}

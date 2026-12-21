@@ -1,0 +1,25 @@
+---
+// Call for help above the header. Closing it is remembered in this browser;
+// change KEY to show a new announcement to everyone again.
+import { t, type Lang } from "../i18n";
+interface Props { lang: Lang; href: string }
+const { lang, href } = Astro.props;
+const KEY = "help-banner-2026-12";
+---
+<aside class="help-banner" id="help-banner" aria-label={t(lang, "helpNav")}>
+  <div class="wrap">
+    <a href={href}><span aria-hidden="true">🐾 </span>{t(lang, "helpBanner")} <b>{t(lang, "helpBannerLink")}&nbsp;→</b></a>
+    <button type="button" id="help-banner-close" aria-label={t(lang, "close")}>×</button>
+  </div>
+</aside>
+<script is:inline define:vars={{ KEY }}>
+  // Inline, right after the markup: a closed banner never flashes
+  (function () {
+    var el = document.getElementById("help-banner");
+    try { if (localStorage.getItem(KEY)) el.hidden = true; } catch (e) {}
+    document.getElementById("help-banner-close").addEventListener("click", function () {
+      el.hidden = true;
+      try { localStorage.setItem(KEY, "1"); } catch (e) {}
+    });
+  })();
+</script>

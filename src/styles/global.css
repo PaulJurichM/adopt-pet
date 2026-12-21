@@ -100,6 +100,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .demo-banner { background: var(--amber-soft); color: var(--amber); text-align: center; font-size: 14px; padding: 6px 12px; }
 
+/* Call for help above the header, and the page it leads to */
+.help-banner { background: var(--accent-soft); color: var(--accent-text); font-size: 15px; border-bottom: 1px solid var(--accent-line); }
+.help-banner[hidden] { display: none; }
+.help-banner .wrap { display: flex; align-items: center; gap: 8px; }
+.help-banner a { flex: 1; text-align: center; text-decoration: none; padding: 10px 0; }
+.help-banner b { text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.help-banner button { flex: none; width: 40px; height: 40px; margin-right: -10px; border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; }
+@media (max-width: 720px) { .help-banner a { text-align: left; } }
+.help .lead { font-size: 18px; }
+.help .panel h2 { margin: 0 0 6px; }
+.help .panel p { margin: 0 0 14px; }
+.help .outro { margin-top: 24px; }
+
 /* Hero */
 .hero { padding: 40px 0 18px; }
 .hero h1 { font-size: clamp(28px, 4.5vw, 44px); line-height: 1.1; margin: 0 0 8px; letter-spacing: -.02em; }
