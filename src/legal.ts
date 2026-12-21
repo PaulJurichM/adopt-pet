@@ -36,7 +36,7 @@ export const PRIVACY: Partial<Record<Lang, Doc>> = {
       {
         h: "Кто имеет доступ",
         p: [
-          "Заявку видят куратор животного и координаторы проекта. Данные хранятся в Supabase (сервер в ЕС), сайт размещён на GitHub Pages. Заявки пересылаются через Telegram. Описания карточек переводятся через Google Translate, и туда уходит только текст описания.",
+          "Заявку видят куратор животного и координаторы проекта. Данные хранятся в Supabase (сервер в ЕС), сайт размещён на GitHub Pages. Заявки пересылаются через Telegram.",
           "Анкеты кандидатов в координаторы и сообщения через формы видят только координаторы проекта. Никуда дальше они не пересылаются.",
         ],
       },
@@ -78,7 +78,7 @@ export const PRIVACY: Partial<Record<Lang, Doc>> = {
       {
         h: "Who can access it",
         p: [
-          "Requests are visible to the animal's curator and project coordinators. Data is stored in Supabase (EU servers); the site is hosted on GitHub Pages. Requests are delivered via Telegram. Card descriptions are translated with Google Translate, and only the description text is sent there.",
+          "Requests are visible to the animal's curator and project coordinators. Data is stored in Supabase (EU servers); the site is hosted on GitHub Pages. Requests are delivered via Telegram.",
           "Coordinator applications and messages sent through the forms are visible only to project coordinators and are not sent anywhere else.",
         ],
       },
