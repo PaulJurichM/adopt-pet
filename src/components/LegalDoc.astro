@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { formatDate, type Lang } from "../i18n";
+import { formatDate, t, type Lang } from "../i18n";
 import { UPDATED } from "../legal";
 
 interface Props {
@@ -19,7 +19,9 @@ const upd = { ru: "Обновлено", en: "Updated", ka: "განახლ�
     {doc.sections.map((s) => (
       <section>
         <h2>{s.h}</h2>
-        {s.p.map((x) => <p>{x}</p>)}
+        {s.p.map((x) => (
+          <p>{x.split("{form}").map((part, i) => <>{i > 0 && <button type="button" class="link-btn footer-link" data-report="data">{t(lang, "dataForm")}</button>}{part}</>)}</p>
+        ))}
       </section>
     ))}
   </article>
